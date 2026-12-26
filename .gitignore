@@ -1,0 +1,15 @@
+# 本机工具与运行产物
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+
+# WorkBuddy 工作区内部目录，不属于站点代码，不推送到 GitHub
+.workbuddy/
+
+# 系统文件
+Thumbs.db
+.DS_Store
+
+# set-domain.py 本地回滚备份，不入库不发布
+scripts/.set-domain-backup.json

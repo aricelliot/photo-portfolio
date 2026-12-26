@@ -1,0 +1,79 @@
+[
+  {
+    "id": "s-guilin",
+    "slug": "guilin",
+    "title": "桂林",
+    "subtitle": "",
+    "description": "桂林共 14 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2026-001",
+    "year": 2026,
+    "yearRange": "",
+    "order": 1
+  },
+  {
+    "id": "s-xizang",
+    "slug": "xizang",
+    "title": "西藏",
+    "subtitle": "",
+    "description": "西藏共 20 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2025-001",
+    "year": 2025,
+    "yearRange": "",
+    "order": 2
+  },
+  {
+    "id": "s-qinghai",
+    "slug": "qinghai",
+    "title": "青海",
+    "subtitle": "",
+    "description": "青海共 17 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2026-015",
+    "year": 2026,
+    "yearRange": "",
+    "order": 3
+  },
+  {
+    "id": "s-guizhou",
+    "slug": "guizhou",
+    "title": "贵州",
+    "subtitle": "",
+    "description": "贵州共 12 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2026-032",
+    "year": 2026,
+    "yearRange": "2025–2026",
+    "order": 4
+  },
+  {
+    "id": "s-xiamen",
+    "slug": "xiamen",
+    "title": "厦门",
+    "subtitle": "",
+    "description": "厦门共 10 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2024-001",
+    "year": 2024,
+    "yearRange": "",
+    "order": 5
+  },
+  {
+    "id": "s-sunrise-sunset",
+    "slug": "sunrise-sunset",
+    "title": "日出日落",
+    "subtitle": "",
+    "description": "日出日落共 6 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2026-043",
+    "year": 2026,
+    "yearRange": "2025–2026",
+    "order": 6
+  },
+  {
+    "id": "s-nian",
+    "slug": "nian",
+    "title": "年",
+    "subtitle": "",
+    "description": "年共 24 张作品，按相机原始文件名顺序排列。",
+    "coverPhotoId": "p-2026-048",
+    "year": 2026,
+    "yearRange": "2024–2026",
+    "order": 7
+  }
+]
