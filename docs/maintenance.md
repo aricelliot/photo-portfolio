@@ -1,8 +1,8 @@
-# 养护与更新说明 · 风光摄影作品集（114 页最终态）
+# 养护与更新说明 · 风光摄影作品集（113 页最终态）
 
 > 产出：`deploy-seo-engineer`（郝收录）｜依据：`docs/site-spec.md`（修订后 §5、§7.1–7.3）、`docs/content-plan.md`。
 > 本站点**无后端、无运行时依赖**：更新内容＝改静态文件 → 本地预览 → `git push` → GitHub Pages 自动发布（1–2 分钟）。
-> **当前状态**：114 个静态 HTML、7 系列、103 张真实照片、206 张派生 JPEG（41.43 MB）+ `og-default.jpg`、`sitemap.xml` 110 个作品内容页已全部就绪；署名「惊蛰」（JINGZHE）、联系邮箱 `2410199152@qq.com`、默认许可 `All Rights Reserved`、正式域名 `https://aricelliot.github.io/photo-portfolio`（仓库 `aricelliot/photo-portfolio`）均已落实；本地 `audit.py` **41 PASS / 0 FAIL / 3 N-A**。本地 git 已提交（分支 `main`），尚未 push、尚未真正部署。
+> **当前状态**：**已上线** `https://aricelliot.github.io/photo-portfolio/`（仓库 `aricelliot/photo-portfolio`，`main` 分支）。113 个静态 HTML、7 系列、103 张真实照片、206 张派生 JPEG（41.43 MB）+ `og-default.jpg`、`sitemap.xml` 110 个作品内容页；署名「惊蛰」（JINGZHE）、页脚联系邮箱 `2410199152@qq.com`、默认许可 `All Rights Reserved`、正式域名均已落实；`audit.py` **41 PASS / 0 FAIL / 3 N-A**。2026-12-29 已按 Starglow 风格改版（提交 `e7d7835`）：5 套随机柔和配色（空格/圆点切换、`localStorage["jz-palette"]` 记忆，在 `css/main.css` 与 `js/effects.js`）、衬线大字与全屏封面、错落网格、全套动效；顶栏双入口（Photographs 子菜单 + About Me + 配色圆点），联系入口在页脚大号邮箱（已无 `contact.html`）。
 > `G:\修好的` 为**只读源目录**（103 张 JPEG 共 971 MB + 1 张 `.dng`），构建脚本绝不修改或移动源文件。
 
 ---
@@ -21,8 +21,8 @@
 
 - `title` 采用中性编号式「`<系列中文名> <两位序号>`」（如「桂林 01」「年 24」）；`alt = title + " 风光摄影作品"`；`caption` 默认空串（选填）；不虚构地点与手记。
 - 拍摄日期与 6 项 EXIF 由 JPEG 自动提取（只读白名单标签，**不读 GPS**）；缺失写「未记录」（`iso` 写 `0`），`location` 无依据时写「地点未详」，`date` 缺失写「未记录」且 `year=0`（对应 `photo-id` 年份段 `0000`，现有 1 张 `p-0000-001`）。
-- 页面结构：`index.html`、`about.html`、`contact.html`、`404.html` + `series/<slug>.html` ×7 + `photo/<slug>.html` ×103 = **114 个 HTML**；`slug = photo-id.toLowerCase()`，`photo/<slug>.html` 与 `photo-id` 一一对应（如 `p-2026-001.html`）。
-- `sitemap.xml` 只列 **110 个作品内容页**（7 系列 + 103 详情），**不含** `404.html` / `index.html` / `about.html` / `contact.html`。
+- 页面结构：`index.html`、`about.html`、`404.html` + `series/<slug>.html` ×7 + `photo/<slug>.html` ×103 = **113 个 HTML**；`slug = photo-id.toLowerCase()`，`photo/<slug>.html` 与 `photo-id` 一一对应（如 `p-2026-001.html`）。
+- `sitemap.xml` 只列 **110 个作品内容页**（7 系列 + 103 详情），**不含** `404.html` / `index.html` / `about.html`。
 - 全站 `canonical` / `og:url` / `og:image` / JSON-LD / sitemap / robots 均已写入正式基址 `https://aricelliot.github.io/photo-portfolio`（`set-domain.py --check` PASS）。
 
 ---
@@ -43,7 +43,7 @@ assets/photos/full/<series-slug>/<photo-id>-2000w.jpg    # 竖幅 1 档，≤480
 - **不放大**：原图本身宽度不足 2400（或 2000）时，直接按原宽度等比输出（现有 16 张如此：full 宽 1400–1920 不等，thumb 1 张为 720w），`width`/`height` 与 `srcset` 如实记录实测值。
 - 预算：206 张派生 JPEG 合计预期 50–60 MB、**上限 65 MB**（现 41.43 MB）；派生图不得携带 EXIF/GPS（现 0 个携带）；超清大图（如 `贵州/未标题-1_2.jpg`，约 84.5 MB / 285 MP）由 `build_photos.py` 的独立子进程白名单处理（`draft` + `thumbnail`，不展开完整 RGB）。
 
-### 2.2 首选方式：重跑构建脚本（一次生成全部 114 页与 206 图）
+### 2.2 首选方式：重跑构建脚本（一次生成全部 113 页与 206 图）
 
 ```bash
 pip install Pillow                                  # 仅本地构建用，站点运行时零依赖
@@ -51,17 +51,17 @@ pip install Pillow                                  # 仅本地构建用，站�
 # ① 从只读源目录重新派生：data/series.json、data/photos.json、206 张 remove-EXIF JPEG
 python scripts/build_photos.py --source "G:\修好的"
 
-# ② 由两份 JSON 重新生成：114 个 HTML、sitemap.xml（110）、robots.txt、og-default.jpg、js/render.js 的 DETAIL_SLUGS
+# ② 由两份 JSON 重新生成：113 个 HTML、sitemap.xml（110）、robots.txt、og-default.jpg、js/render.js 的 DETAIL_SLUGS
 python scripts/build_pages.py
 
 # ③ 本地技术服务 + 全量复核
 python -m http.server 8000                          # 终端 A
 python scripts/audit.py                             # 终端 B：HTTP/死链/SEO/数据/图片/预算
-node scripts/browser-check.mjs --all                # 终端 B：342 次真实渲染与交互
+node scripts/browser-check.mjs --all                # 终端 B：339 次真实渲染与交互
 ```
 
 - `build_photos.py`：筛选 7 个文件夹内 `.jpg/.jpeg` 共 103 张，排除 `.dng`；按 `filename.lower()` 升序定 `order`；按 EXIF 定 `photo-id`；只读源目录。新增源图后重跑即可全部重新编号生成（注意：重编号会改变已有 `photo-id`/URL，已发布后不宜整批重跑，建议按 2.3–2.5 手工增量）。
-- `build_pages.py`：从 JSON 重生成 114 页 HTML、sitemap、robots、`og-default.jpg`、`DETAIL_SLUGS`；`--clean-legacy` 可清理旧占位页。
+- `build_pages.py`：从 JSON 重生成 113 页 HTML、sitemap、robots、`og-default.jpg`、`DETAIL_SLUGS`；`--clean-legacy` 可清理旧占位页。
 - **重要**：`build_pages.py` 内部写死的基址是 `https://example.org` 占位。因此每次重跑 `build_pages.py` 后，**必须紧接着重新执行域名替换** `python scripts/set-domain.py --force https://aricelliot.github.io/photo-portfolio` 并 `--check`（详见第 5 节），再跑 `python scripts/audit.py` 确认域名项 PASS。
 - 脚本依赖 `Pillow`；**站点运行时不依赖任何库**（无 CDN、无远程字体、无构建）。
 
@@ -104,14 +104,14 @@ node scripts/browser-check.mjs --all                # 终端 B：342 次真实�
 - `width`/`height` = `fullSrc` 真实宽高；`srcset` 每项 `width/height` = 对应真实文件像素；`thumbSrc` 通常取 800w 候选，`fullSrc` 取 full 档；`srcset` 至少 1 项，宽高比与主图一致（不裁切）。
 - 路径均为站点根相对路径、**不带前导 `/`**；`thumbSrc`/`fullSrc` 为空串 `""` 时前端渲染占位块、不发起图片请求。
 - `year === Number(date.slice(0,4))`（`date="未记录"` 时 `year=0` 哨兵）；`license` 仅允许 `"All Rights Reserved"` 或 `"CC BY-NC 4.0"`；`alt` ≥8 字、客观描述画面、不堆形容词。
-- **EXIF 字符串务必清洗掉 NUL 填充**（已在 `build_photos.py` 的字段解码处 `.rstrip("\x00")`；历史曾影响 `p-2025-023/024/025`、`p-2024-012/014` 的 `lens`，现已修复，实测 `photos.json` 与 114 个 HTML 控制字符均为 0）。
+- **EXIF 字符串务必清洗掉 NUL 填充**（已在 `build_photos.py` 的字段解码处 `.rstrip("\x00")`；历史曾影响 `p-2025-023/024/025`、`p-2024-012/014` 的 `lens`，现已修复，实测 `photos.json` 与 113 个 HTML 控制字符均为 0）。
 
 ### 2.4 设封面、详情页、`DETAIL_SLUGS` 与 sitemap
 
 1. `data/series.json`：`coverPhotoId` 指向该系列作封面的照片 `id`（规格固定取该系列 `order=1` 的照片；封面不另存文件，前端派生 `thumbSrc`/`srcset`/`alt`）。
 2. `photo/<slug>.html`：静态直出标题、地点、日期、说明、6 项 EXIF `<dl>`、版权与面包屑，字段与 JSON 完全一致（**推荐由 `build_pages.py` 生成**，不手写）。
 3. `js/render.js` 的 `DETAIL_SLUGS` 白名单必须包含全部 103 个 slug（现为 103 个，由 `build_pages.py` 写入），否则网格图注与灯箱不出现「查看这张的拍摄参数」入口。
-4. `sitemap.xml`：增删对应 `series/<slug>.html` / `photo/<slug>.html`（110 条，去重）；**不要放 `404.html`、`index.html`、`about.html`、`contact.html`**；`robots.txt` 的 `Sitemap:` 与 sitemap 域名一致（`build_pages.py` 会重写这两份文件）。
+4. `sitemap.xml`：增删对应 `series/<slug>.html` / `photo/<slug>.html`（110 条，去重）；**不要放 `404.html`、`index.html`、`about.html`**；`robots.txt` 的 `Sitemap:` 与 sitemap 域名一致（`build_pages.py` 会重写这两份文件）。
 5. 新增或删除整组系列：同时更新 `data/series.json` 的 `slug`/`order`/`coverPhotoId`、`series/<slug>.html`、`photo/` 下对应详情页、`DETAIL_SLUGS` 与 sitemap；`sitemap` 只保留真实存在的 110 个内容页（若张数变化，条数随之变化）。
 
 ### 2.5 本地预览、自检与推送
@@ -142,12 +142,12 @@ git push origin main
 window.SITE_CONFIG = {
   email: "2410199152@qq.com",
   emailSubject: "摄影作品合作咨询",
-  socialLinks: [],                       // 用户未配置社交主页，0 条为契约允许值，联系页不渲染社交区块
+  socialLinks: [],                       // 用户未配置社交主页，0 条为契约允许值，页脚不渲染社交区块
   copyright: "© 2026 惊蛰"
 };
 ```
 
-- 若后续要更换邮箱或版权行：改 `js/config.js` 对应字段，并用 `browser-check.mjs`（或浏览器打开 `contact.html`）确认渲染出 `mailto:<新邮箱>?subject=摄影作品合作咨询` 与「复制邮箱地址」按钮（当前实测 href = `mailto:2410199152@qq.com?subject=%E6%91%84%E5%BD%B1%E4%BD%9C%E5%93%81%E5%90%88%E4%BD%9C%E5%92%A8%E8%AF%A2`）。
+- 若后续要更换邮箱或版权行：改 `js/config.js` 对应字段，并重跑 `python scripts/build_pages.py`（页脚大号邮箱为静态生成），再用浏览器打开任意页看页脚渲染出 `mailto:<新邮箱>?subject=摄影作品合作咨询` 与「复制邮箱」按钮。
 - 全站署名已是「惊蛰 / JINGZHE」，页脚版权「© 2026 惊蛰」，JSON-LD `WebSite`/`Organization` `name` 均为「惊蛰」（`build_pages.py` 内常量已同步，重跑不会被还原成旧示例名——但 `build_pages.py` 的域名仍是 `example.org` 基址，重跑后按第 5 节补跑 `set-domain.py`）。
 - 关于页（`about.html`）简介段已写明「惊蛰，个人摄影作品集的署名…」，不含虚构城市/器材；若用户后续提供真实常驻城市与器材可补写，不得编造。
 - 拍摄手记 `caption`（选填）：现 103/103 为空串（空串不渲染），如实拍有手记可逐张补 1–3 句真实记录，不要编造。
@@ -156,8 +156,8 @@ window.SITE_CONFIG = {
 
 ## 4. 版权许可
 
-- 当前全站 103 张 `license` 已统一为用户确认的 `"All Rights Reserved"`，联系页版权说明为「站内照片版权归惊蛰所有，许可方式为 All Rights Reserved…」，页脚/详情页写「未经书面许可不得转载（或商用）」，口径一致。
-- `license` 枚举仅允许 `"All Rights Reserved"`（保守，授权需邮件洽谈）或 `"CC BY-NC 4.0"`（允许非商用署名转载）；若用户日后改为 CC BY-NC 4.0，需同步修改 `data/photos.json`、`build_pages.py` 的详情页版权模板与联系页/页脚说明（避免「保留所有权利」与「允许非商用转载」并存），再重跑 `build_pages.py` + `set-domain.py` + `audit.py` 复核。
+- 当前全站 103 张 `license` 已统一为用户确认的 `"All Rights Reserved"`，详情页版权条与页脚写「版权归惊蛰所有，许可方式为 All Rights Reserved」，口径一致。
+- `license` 枚举仅允许 `"All Rights Reserved"`（保守，授权需邮件洽谈）或 `"CC BY-NC 4.0"`（允许非商用署名转载）；若用户日后改为 CC BY-NC 4.0，需同步修改 `data/photos.json`、`build_pages.py` 的版权模板与页脚说明（避免「保留所有权利」与「允许非商用转载」并存），再重跑 `build_pages.py` + `set-domain.py` + `audit.py` 复核。
 
 ---
 
@@ -178,9 +178,9 @@ python scripts/set-domain.py --force https://<新域名>
 python scripts/set-domain.py --check
 ```
 
-- 作用范围固定 **116 个文件**：`sitemap.xml` + `robots.txt` + 114 个 HTML（含 canonical、og:url、og:image、JSON-LD URL）。脚本按 `base_url + '/' + 页面相对路径` 拼接，实测无 `photo-portfolio//` 双斜杠、不丢子路径。
+- 作用范围固定 **115 个文件**：`sitemap.xml` + `robots.txt` + 113 个 HTML（含 canonical、og:url、og:image、JSON-LD URL）。脚本按 `base_url + '/' + 页面相对路径` 拼接，实测无 `photo-portfolio//` 双斜杠、不丢子路径。
 - 自动备份到 `scripts/.set-domain-backup.json`（已加入 `.gitignore`，不入库）；存在备份时执行 `--restore` 逐字节还原并删除备份，存在备份后再次写入需加 `--force` 重新备份。
-- 二次切换实测：`--dry-run` 当前域名改 0 个文件（幂等）；`--force` 切到测试子路径域名 `--check` PASS 后 `--restore`，116 文件 SHA256 与正式域名状态完全一致。
+- 二次切换实测：`--dry-run` 当前域名改 0 个文件（幂等）；`--force` 切到测试子路径域名 `--check` PASS 后 `--restore`，115 文件 SHA256 与正式域名状态完全一致。
 - 替换后重跑 `python scripts/audit.py`（确认 41 PASS / 0 FAIL / 3 N-A）与 `node scripts/browser-check.mjs --all`，再推送；若换了域名，推送到 Search Console 重新提交新 sitemap。
 - 若误在本地重跑了 `build_pages.py` 导致域名回到 `example.org`，恢复方式：执行上面场景 A 命令即可，或 `git checkout HEAD -- sitemap.xml robots.txt *.html series/*.html photo/*.html`（回到提交时状态，需未提交页面改动时慎用）。
 

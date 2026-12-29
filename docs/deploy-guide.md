@@ -1,7 +1,7 @@
 # GitHub Pages 部署操作手册 · 惊蛰摄影作品集
 
 > 产出：`deploy-seo-engineer`（郝收录）｜依据：`docs/site-spec.md` 与正式域名裁定。
-> **当前状态**：本地已完成正式域名替换、全部终检（`audit.py` **41 PASS / 0 FAIL / 3 N-A**，`browser-check.mjs --all` 342 次渲染零错误）与本地 git 初始提交（分支 `main`）。**尚未部署上线**：未添加 remote、未执行 `git push`，远程建仓与推送由主理人/用户提供 GitHub 授权后执行。逐项证据见 `docs/prelaunch-checklist.md`。
+> **当前状态**：**已上线**。仓库 `aricelliot/photo-portfolio` 公开，`main` 已推送，GitHub Pages（`main` / `/ (root)`）已开启，正式地址 **`https://aricelliot.github.io/photo-portfolio/`** 线上返回 200。2026-12-29 已按 Starglow 风格改版推送（提交 `e7d7835`，113 页 / 零 `contact.html` / 页脚大号邮箱联系入口）。终检：`audit.py` **41 PASS / 0 FAIL / 3 N-A**，`browser-check.mjs --all` **339 次渲染零错误**。逐项证据见 `docs/prelaunch-checklist.md`。
 
 ---
 
@@ -13,7 +13,7 @@
 | 托管平台 | GitHub Pages，从 `main` 分支根目录 `/ (root)` 发布（无后端、零运行时依赖） |
 | 正式访问地址 | **`https://aricelliot.github.io/photo-portfolio/`**（项目站点子路径） |
 | 自定义域名 | 可选后续项，见第 5 节 |
-| 页面规模 | 103 张照片 + 7 个系列 + 首页/关于/联系/404 = **114 个静态 HTML**；`sitemap.xml` 列 **110 个作品内容页**（不含 404/index/about/contact） |
+| 页面规模 | 103 张照片 + 7 个系列 + 首页/关于/404 = **113 个静态 HTML**（无独立联系页，联系入口在页脚大号邮箱）；`sitemap.xml` 列 **110 个作品内容页**（不含 404/index/about） |
 | 系列 slug | `guilin` / `xizang` / `qinghai` / `guizhou` / `xiamen` / `sunrise-sunset` / `nian` |
 | 图片与体积 | `assets/photos/` 下 206 张派生 JPEG（41.43 MB）+ `assets/og/og-default.jpg`（1200×630）= 207 JPEG 41.54 MB；站点文件总量约 42.87 MB（≤75 MB 上限）；仓库不含 971 MB 原图与 `.dng` |
 | 署名与联系 | 署名「惊蛰 / JINGZHE」、版权行「© 2026 惊蛰」、邮箱 `2410199152@qq.com`、许可 `All Rights Reserved` |
@@ -81,7 +81,7 @@ GitHub Pages 默认会用 Jekyll 处理站点，可能忽略下划线开头的�
 
 ```bash
 # 已执行的命令（顺序：先 dry-run 确认范围，再应用，最后 --check）：
-python scripts/set-domain.py --dry-run https://aricelliot.github.io/photo-portfolio   # 扫描 116、将改 116、未写入
+python scripts/set-domain.py --dry-run https://aricelliot.github.io/photo-portfolio   # 扫描 115、将改 115（幂等时 0）、未写入
 python scripts/set-domain.py https://aricelliot.github.io/photo-portfolio               # 已应用
 python scripts/set-domain.py --check                                                   # 当前输出 CHECK: PASS
 ```
@@ -96,10 +96,10 @@ python scripts/set-domain.py --check                                            
 - 全站 `example.org` 残留 = 0、`photo-portfolio//` / `github.io//` 双斜杠 = 0。
 
 脚本范围与行为（单文件、纯 Python 标准库，不碰 css/js/data/assets/docs）：
-- 作用范围固定为 `sitemap.xml` + `robots.txt` + 全部 114 个 HTML（**116 个文件**）。
+- 作用范围固定为 `sitemap.xml` + `robots.txt` + 全部 113 个 HTML（**115 个文件**）。
 - 替换 `example.org` 或既有部署基址，更新每页 canonical / og:url，并同步 og:image 与 JSON-LD 中的基址（子路径拼接为 `base_url + '/' + 页面相对路径`，无重复斜杠）。
 - 每次非 `--dry-run` 写入会在 `scripts/.set-domain-backup.json` 备份原内容（已加入 `.gitignore` 不入库），可用 `--restore` 逐字节还原并删除备份；若已存在备份，加 `--force` 重新备份后再切换域名。
-- 复跑与二次切换已实测：`--dry-run` 当前域名改 0 个文件（幂等）；`--force` 切到测试子路径域名 `--check` PASS 后 `--restore`，116 文件 SHA256 与正式域名状态完全一致。
+- 复跑与二次切换已实测：`--dry-run` 当前域名改 0 个文件（幂等）；`--force` 切到测试子路径域名 `--check` PASS 后 `--restore`，115 文件 SHA256 与正式域名状态完全一致。
 
 若未来切自定义域名（例如 `https://photos.example.com`），同样运行：
 
@@ -142,7 +142,7 @@ python scripts/set-domain.py --check
 | 4 | 404 兜底 | 访问 `https://aricelliot.github.io/photo-portfolio/__not_found__.html` | HTTP 404 且显示自定义 `404.html`（含返回首页，回首页链接不跳出子路径） |
 | 5 | robots / sitemap | 打开 `https://aricelliot.github.io/photo-portfolio/robots.txt` 与 `.../sitemap.xml` | `Sitemap:` 带 `/photo-portfolio/`；sitemap 110 个 URL 均带 `/photo-portfolio/`、不含 404 |
 | 6 | 域名一致性 | `python scripts/set-domain.py --check` | CHECK: PASS |
-| 7 | 三档视口与交互 | `BASE_URL=http://127.0.0.1:8000 node scripts/browser-check.mjs --all`（线上可抽查若干页） | 342 次渲染 0 控制台错误 / 0 破图 / 0 溢出，联系页 mailto 指向 `2410199152@qq.com` |
+| 7 | 三档视口与交互 | `BASE_URL=http://127.0.0.1:8000 node scripts/browser-check.mjs --all`（线上可抽查若干页） | 339 次渲染 0 控制台错误 / 0 破图 / 0 溢出，页脚大号 `mailto` 指向 `2410199152@qq.com`；5 套配色/子菜单/灯箱/触屏/焦点与 44×44 全过 |
 | 8 | HTTPS | `curl -I https://aricelliot.github.io/photo-portfolio/` | 301 或 200，证书有效，无混合内容 |
 | 9 | 性能 | PageSpeed Insights / Lighthouse 线上 URL | LCP ≤2.5 s、CLS ≤0.1、首屏 ≤500 KB（目标值，非承诺） |
 | 10 | 收录提交 | Google Search Console 添加资源并提交 `https://aricelliot.github.io/photo-portfolio/sitemap.xml` | sitemap 成功读取；110 个作品内容页逐步收录 |

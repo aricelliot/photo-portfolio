@@ -2,8 +2,9 @@
 /**
  * 真实浏览器渲染检查（Microsoft Edge headless + CDP，Node 22 内置 WebSocket/fetch）。
  * 用法：先启动 python -m http.server 8000，再运行：
- *     node scripts/browser-check.mjs --all          # 全量 114 页 × 3 档视口
+ *     node scripts/browser-check.mjs --all          # 全量 113 页 × 3 档视口
  *     node scripts/browser-check.mjs                # 大站点自动抽样
+ * Starglow 版：导航为 Photographs（7 系列子菜单）+ About Me + 配色圆点，联系入口在页脚大号邮箱。
  * 只读取页面、不修改任何站点文件。输出聚合 JSON（stdout），便于存档复核。
  */
 import { spawn } from 'node:child_process';
@@ -149,9 +150,10 @@ async function main() {
         brokenImgs: [...document.images].filter(i => i.complete && i.naturalWidth === 0).length,
         imgs: document.images.length,
         loadedImgs: [...document.images].filter(i => i.complete && i.naturalWidth > 0).length,
-        cards: document.querySelectorAll('.photo-card').length,
-        gates: document.querySelectorAll('.series-gate').length,
+        cards: document.querySelectorAll('.photo-trigger').length,
+        gates: document.querySelectorAll('.cat-cover').length,
         navItems: document.querySelectorAll('.site-nav a').length,
+        contactRefs: document.querySelectorAll('a[href*="contact.html"]').length,
         landmarks: ['header','nav','main','footer'].map(t => document.querySelectorAll(t).length).join(',')
       }))()`);
       const errs = [...cdp.events.console, ...cdp.events.exception, ...cdp.events.failed];
@@ -181,30 +183,65 @@ async function main() {
     viewportSummary[`${w}x${h}`] = { pages: PAGES.length, errors: vpErrors };
   }
 
-  // 1) 移动端菜单（375px）：开→Esc 关闭→焦点回按钮
+  // 1) 移动端 Photographs 子菜单（375px）：点击展开→Esc 关闭→焦点回链接
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
   await goto(cdp, `${BASE}/index.html`);
+  await evaluate(cdp, `(() => {
+    const link = document.getElementById('nav-photographs-link');
+    if (link) { link.focus(); link.click(); }
+    return true;
+  })()`);
+  await new Promise(r => setTimeout(r, 600));
   const mobileMenu = await evaluate(cdp, `(() => {
-    const btn = document.getElementById('menu-toggle');
-    const nav = document.getElementById('site-nav');
-    btn.focus(); btn.click();
-    const open = { expanded: btn.getAttribute('aria-expanded'), navVisible: nav.getBoundingClientRect().height > 0 };
-    return { open, focusOnBtn: document.activeElement === btn };
+    const link = document.getElementById('nav-photographs-link');
+    const sub = document.getElementById('nav-sub');
+    const item = document.getElementById('nav-photographs');
+    if (!link || !sub || !item) return { missing: true };
+    const cs = getComputedStyle(sub);
+    return {
+      expanded: link.getAttribute('aria-expanded'),
+      itemOpen: item.classList.contains('open'),
+      navVisible: cs.visibility === 'visible' && parseFloat(cs.opacity) > 0.5,
+      subLinks: sub.querySelectorAll('a').length,
+      focusOnLink: document.activeElement === link
+    };
   })()`);
   await key(cdp, 'Escape', 'Escape', 27);
-  await new Promise(r => setTimeout(r, 120));
+  await new Promise(r => setTimeout(r, 150));
   const mobileMenuAfterEsc = await evaluate(cdp, `({
-    expanded: document.getElementById('menu-toggle').getAttribute('aria-expanded'),
-    focusBackOnBtn: document.activeElement === document.getElementById('menu-toggle'),
-    gates: document.querySelectorAll('.series-gate').length,
-    indexRows: document.querySelectorAll('.index-table a').length,
+    expanded: document.getElementById('nav-photographs-link').getAttribute('aria-expanded'),
+    itemOpen: document.getElementById('nav-photographs').classList.contains('open'),
+    focusBackOnLink: document.activeElement === document.getElementById('nav-photographs-link'),
+    categories: document.querySelectorAll('.cat-cover').length,
+    paletteBtn: !!document.getElementById('palette-btn'),
     skipLink: !!document.querySelector('.skip-link')
   })`);
+
+  // 1b) 随机配色（空格键/圆点按钮）：连点 5 次无相邻重复 + localStorage 记忆
+  const paletteBefore = await evaluate(cdp, `({ p: document.documentElement.getAttribute('data-palette'), stored: localStorage.getItem('jz-palette') })`);
+  const paletteSeq = [];
+  for (let i = 0; i < 5; i++) {
+    await evaluate(cdp, `document.getElementById('palette-btn').click(); true`);
+    await new Promise(r => setTimeout(r, 90));
+    paletteSeq.push(await evaluate(cdp, `document.documentElement.getAttribute('data-palette')`));
+  }
+  const paletteAfter = await evaluate(cdp, `({
+    p: document.documentElement.getAttribute('data-palette'),
+    stored: localStorage.getItem('jz-palette'),
+    live: (document.getElementById('palette-live') || {}).textContent || ''
+  })`);
+  const palette = {
+    before: paletteBefore,
+    clicks: paletteSeq,
+    noRepeat: paletteSeq.every((v, i) => (i === 0 ? v !== paletteBefore.p : v !== paletteSeq[i - 1])),
+    after: paletteAfter,
+    persisted: paletteAfter.stored === paletteAfter.p
+  };
 
   // 2) 灯箱：键盘 / 焦点 / ARIA（系列 nian 24 张，1440px）
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await goto(cdp, `${BASE}/series/nian.html`);
-  const beforeOpen = await evaluate(cdp, `({ cards: document.querySelectorAll('.photo-card').length, triggers: document.querySelectorAll('.photo-trigger').length })`);
+  const beforeOpen = await evaluate(cdp, `({ cards: document.querySelectorAll('.photo-trigger').length, triggers: document.querySelectorAll('.photo-trigger').length })`);
   const lb = await evaluate(cdp, `(() => {
     const t = document.querySelector('.photo-trigger');
     window.__trigger = t;
@@ -281,22 +318,22 @@ async function main() {
   await new Promise(r => setTimeout(r, 120));
   const swipeClosed = await evaluate(cdp, `({ open: document.body.classList.contains('is-lightbox-open'), focusBack: !!document.querySelector('.photo-trigger') && document.activeElement === document.querySelector('.photo-trigger') })`);
 
-  // 4) 联系页（按 js/config.js 真实配置校验 mailto）
-  await goto(cdp, `${BASE}/contact.html`);
+  // 4) 联系入口（页脚大号邮箱 · 按 js/config.js 真实配置校验 mailto，且全站无 contact.html 链接）
+  await goto(cdp, `${BASE}/index.html`);
   const contact = await evaluate(cdp, `(() => {
     const cfg = window.SITE_CONFIG || {};
     const hrefs = [...document.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href'));
     const expectedHref = cfg.email ? ('mailto:' + cfg.email + '?subject=' + encodeURIComponent(cfg.emailSubject || '')) : null;
     return {
-      emailSlot: document.getElementById('contact-email-slot').textContent.trim(),
+      location: 'footer .foot-mail',
       mailtoCount: hrefs.length,
       mailtoHref: hrefs[0] || null,
       expectedHref: expectedHref,
-      copyBtn: !!document.getElementById('copy-email'),
-      footerCopyright: (document.getElementById('footer-copyright') || {}).textContent,
-      brandText: (document.querySelector('.site-brand') || {}).textContent.trim(),
-      socialSectionRemoved: !document.getElementById('social-section'),
-      ok: cfg.email ? (hrefs.length === 1 && hrefs[0] === expectedHref && !!document.getElementById('copy-email')) : (hrefs.length === 0)
+      copyBtn: !!document.querySelector('.copy-email'),
+      footerCopyright: (document.querySelector('.foot-meta span') || {}).textContent || null,
+      brandText: (document.querySelector('.brand') || {}).textContent.trim(),
+      contactPageLinks: document.querySelectorAll('a[href*="contact.html"]').length,
+      ok: cfg.email ? (hrefs.includes(expectedHref) && !!document.querySelector('.copy-email') && document.querySelectorAll('a[href*="contact.html"]').length === 0) : (hrefs.length === 0)
     };
   })()`);
 
@@ -349,7 +386,7 @@ async function main() {
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
     a11y[`${w}x${h}`] = {};
-    for (const page of ['index.html', 'series/nian.html', 'photo/p-2026-001.html', 'about.html', 'contact.html']) {
+    for (const page of ['index.html', 'series/nian.html', 'photo/p-2026-001.html', 'about.html', '404.html']) {
       await goto(cdp, `${BASE}/${page}`);
       a11y[`${w}x${h}`][page] = await evaluate(cdp, `(() => {
         const vis = el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
@@ -366,7 +403,7 @@ async function main() {
   console.log(JSON.stringify({
     totalPages: ALL_PAGES.length, checkedPages: PAGES.length, viewports: VIEWPORTS,
     stats, viewportSummary, issues,
-    interactions: { mobileMenu, mobileMenuAfterEsc, lightbox: { beforeOpen, open: lb, right: lbRight, end: lbEnd, rightAtEnd: lbRightAtEnd, home: lbHome, leftAtStart: lbLeftAtStart, focusTrap, trapWrap, closed: lbClosed }, swipe: { before: swipeBefore, next: swipeNext, prev: swipePrev, closed: swipeClosed }, contact },
+    interactions: { mobileMenu, mobileMenuAfterEsc, palette, lightbox: { beforeOpen, open: lb, right: lbRight, end: lbEnd, rightAtEnd: lbRightAtEnd, home: lbHome, leftAtStart: lbLeftAtStart, focusTrap, trapWrap, closed: lbClosed }, swipe: { before: swipeBefore, next: swipeNext, prev: swipePrev, closed: swipeClosed }, contact },
     perf, a11y,
   }, null, 2));
   cdp.close();

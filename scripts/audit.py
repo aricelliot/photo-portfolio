@@ -545,6 +545,7 @@ def check_real_info():
 
 
 def check_wcag():
+    """按 docs/design-spec-starglow.md §2.3 从 css/main.css 解析 5 套 AA 校正配色，逐套验算对比度。"""
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -554,17 +555,46 @@ def check_wcag():
         la, lb = sorted([lum(a), lum(b)], reverse=True)
         return (la + 0.05) / (lb + 0.05)
 
-    pairs = [("#f2f2f2", "#0b0b0d", 4.5), ("#8a8f98", "#0b0b0d", 4.5),
-             ("#f2f2f2", "#141418", 4.5), ("#8a8f98", "#141418", 4.5),
-             ("#63636d", "#0b0b0d", 3.0)]
-    out, ok = [], True
-    for fg, bg, need in pairs:
-        r = ratio(fg, bg)
-        out.append(f"{fg}/{bg}={r:.2f}:1")
-        if r < need:
-            ok = False
-    record("WCAG AA 对比度验算（design-spec §2.2）", "PASS" if ok else "FAIL",
-           "；".join(out) + "；#26262c 细线仅装饰")
+    css = (ROOT / "css/main.css").read_text(encoding="utf-8")
+    palettes = {}
+    for m in re.finditer(r'html\[data-palette="(\d+)"\]\s*\{([^}]*)\}', css, re.S):
+        toks = dict(re.findall(r'--([a-z-]+)\s*:\s*(#[0-9a-fA-F]{6})', m.group(2)))
+        palettes[m.group(1)] = toks
+
+    pairs = [("ink", "bg"), ("ink", "bg-soft"), ("ink", "surface"),
+             ("ink-dim", "bg"), ("ink-dim", "bg-soft"),
+             ("ink-faint", "bg"), ("ink-faint", "bg-soft"),
+             ("accent", "bg"), ("accent", "bg-soft"), ("muted", "bg")]
+    if len(palettes) < 5:
+        record("WCAG AA 对比度验算（design-spec-starglow §2.3 · 5 套配色）", "FAIL",
+               f"未从 css/main.css 解析到 5 套配色 token（仅 {len(palettes)} 套）")
+        return
+    out, ok, worst = [], True, (99.0, "")
+    for idx in sorted(palettes):
+        toks = palettes[idx]
+        mins = []
+        for fg, bg in pairs:
+            if fg not in toks or bg not in toks:
+                ok = False
+                out.append(f"P{idx} 缺 token {fg}/{bg}")
+                continue
+            r = ratio(toks[fg], toks[bg])
+            mins.append(r)
+            if r < worst[0]:
+                worst = (r, f"P{idx} {fg}/{bg}")
+            if r < 4.5:
+                ok = False
+                out.append(f"P{idx} {fg}/{bg}={r:.2f}:1 < 4.5")
+        if mins:
+            out.append(f"P{idx} 最低 {min(mins):.2f}:1")
+    # 封面压字 #f4f1e8 在最坏情况（纯白照片）叠底部 .85 深色 scrim rgba(10,11,14,.85) 后的对比度
+    comp = "#%02x%02x%02x" % tuple(round(255 * 0.15 + c * 0.85) for c in (10, 11, 14))
+    cov = ratio("#f4f1e8", comp)
+    out.append(f"封面 #f4f1e8/scrim 合成底 {comp}={cov:.2f}:1")
+    if cov < 4.5:
+        ok = False
+    record("WCAG AA 对比度验算（design-spec-starglow §2.3 · 5 套配色 × 10 组）", "PASS" if ok else "FAIL",
+           "；".join(out) + f"；全局最差 {worst[0]:.2f}:1（{worst[1]}）")
 
 
 def main():
