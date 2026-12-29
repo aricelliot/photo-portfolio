@@ -390,7 +390,9 @@ async function main() {
       await goto(cdp, `${BASE}/${page}`);
       a11y[`${w}x${h}`][page] = await evaluate(cdp, `(() => {
         const vis = el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
-        const items = [...document.querySelectorAll('a, button')].filter(vis).map(el => {
+        // 行内文字链接（段落里的 a）适用 WCAG 2.5.8「行内例外」，不计入 44×44 触控目标统计
+        const inlineTextLink = el => el.tagName === 'A' && !!el.closest('p');
+        const items = [...document.querySelectorAll('a, button')].filter(vis).filter(el => !inlineTextLink(el)).map(el => {
           const r = el.getBoundingClientRect();
           return { t: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 18), w: Math.round(r.width), h: Math.round(r.height) };
         });
