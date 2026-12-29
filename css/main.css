@@ -449,9 +449,11 @@ html.js .preloader { display: grid; }
   position: relative; overflow: visible; background: var(--img-bg);
   border-radius: 0; box-shadow: none;
 }
-.g-media img { display: block; width: 100%; height: auto; transition: transform 1.1s var(--ease); }
+.g-media img,
+.g-trigger img { display: block; width: 100%; height: auto; transition: transform 1.1s var(--ease); }
 @media (pointer: fine) and (hover: hover) {
-  .g-item:hover .g-media img { transform: scale(1.035); }
+  .g-item:hover .g-media img,
+  .g-item:hover .g-trigger img { transform: scale(1.035); }
 }
 .g-trigger {
   display: block; width: 100%; padding: 0; border: 0;
@@ -794,7 +796,7 @@ body.is-lightbox-open .back-to-top { display: none; }
   }
   .cursor-dot, .cursor-ring { display: none !important; }
   .preloader { display: none !important; }
-  [data-parallax], .hero-media img, .g-item:hover .g-media img { transform: none !important; }
+  [data-parallax], .hero-media img, .g-item:hover .g-media img, .g-item:hover .g-trigger img { transform: none !important; }
   .hero-scroll i::after { animation: none; }
 }
 html[data-save-data="1"] .preloader,

@@ -376,24 +376,14 @@ def build_home(series, photos, photos_by_series):
     <div class="hero-scrim"></div>
     <div class="hero-content">
       <p class="hero-kicker">{SITE_EN} · PHOTOGRAPHY</p>
-      <h1 class="hero-title" id="page-title" data-split>按七个系列阅读个人摄影作品集</h1>
+      <h1 class="hero-title" id="page-title" data-split>摄影作品集</h1>
       <p class="hero-sub">七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。</p>
     </div>
     <span class="hero-side" aria-hidden="true">WANDER · SHOOT · SHARE</span>
     <div class="hero-scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
   </section>
 
-  <section class="intro" aria-label="引言">
-    <div class="container"><p class="intro-text" data-split>按地点与年份归档，不替照片补写情绪。拍摄日期与六项参数由 JPEG 自动提取。</p></div>
-  </section>
-
-  <section class="works" id="works" aria-labelledby="works-title">
-    <div class="container">
-      <div class="works-head">
-        <p class="section-label">SELECTED WORKS · 作品</p>
-        <h2 class="works-title" id="works-title" data-split>作品 Works</h2>
-      </div>
-    </div>
+  <section class="works" id="works" aria-label="作品">
     <div id="gallery-root" data-prerendered="true">
 {chr(10).join(categories)}
     </div>
