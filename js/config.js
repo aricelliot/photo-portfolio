@@ -2,11 +2,9 @@
  * 站点配置 · window.SITE_CONFIG（site-spec.md 5.5 冻结契约）
  * --------------------------------------------------------------------------
  * 站点配置（邮箱与署名已由用户确认；socialLinks 仍为 0 条）：
- *   email        : 真实合作邮箱。留空 "" 时联系页只显示「邮箱未填写」，
- *                  不输出 mailto: 链接（E-CONTACT-EMPTY），避免产生无效链接。
+ *   email        : 公开合作邮箱，供页脚大号邮箱、复制按钮与邮件咨询授权使用。
  *   emailSubject : mailto: 预填主题，可按需调整。
- *   socialLinks  : 0–4 条 {label, url}，url 必须以 https:// 开头；
- *                  空数组 [] 时联系页不渲染社交区块（E-SOCIAL-EMPTY）。
+ *   socialLinks  : 0–4 条 {label, url}，url 必须以 https:// 开头；当前 0 条。
  *   copyright    : 页脚版权行（惊蛰，2026）。
  * ========================================================================== */
 window.SITE_CONFIG = {

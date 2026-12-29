@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-root="..">
+<html lang="zh-CN" data-palette="0" data-root="..">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,25 +32,43 @@
   ]
 }
 </script>
+<script>(function(){try{var p=localStorage.getItem('jz-palette');if(/^[0-4]$/.test(p))document.documentElement.setAttribute('data-palette',p);}catch(e){}var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var s=navigator.connection&&navigator.connection.saveData;if(s)document.documentElement.setAttribute('data-save-data','1');if(!r&&!s)document.documentElement.classList.add('js');})();</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../css/main.css">
 </head>
-<body data-page="series" data-slug="qinghai">
+<body data-page="series" data-slug="qinghai" id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
-
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a class="site-brand" href="../index.html">
-      <span class="brand-cn">惊蛰</span>
-      <span class="brand-en">JINGZHE</span>
-    </a>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="菜单"></button>
-    <nav class="site-nav" id="site-nav" aria-label="主导航">
-      <a href="../index.html#series" data-nav="works" aria-current="page">作品</a>
-      <a href="../about.html" data-nav="about">关于</a>
-      <a href="../contact.html" data-nav="contact">联系</a>
-    </nav>
+<div class="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <span class="preloader-name">惊蛰</span>
+    <span class="preloader-en">JINGZHE — PHOTOGRAPHY</span>
+    <span class="preloader-bar"><i></i></span>
   </div>
+</div>
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<p class="sr-only" id="palette-live" aria-live="polite"></p>
+<p class="sr-only" id="copy-status" aria-live="polite"></p>
+
+<header class="site-head" id="site-head">
+  <a class="brand" href="../index.html">惊蛰<span>JINGZHE</span></a>
+  <nav class="site-nav" aria-label="主导航">
+    <span class="nav-item" id="nav-photographs">
+      <a href="../index.html" id="nav-photographs-link" data-nav="works" aria-expanded="false" class="is-active" aria-current="page">Photographs</a>
+      <span class="nav-sub" id="nav-sub" data-prerendered="true">
+          <a href="../index.html#cat-guilin" data-slug="guilin"><span>桂林</span><span class="sub-num">01</span></a>
+          <a href="../index.html#cat-xizang" data-slug="xizang"><span>西藏</span><span class="sub-num">02</span></a>
+          <a href="../index.html#cat-qinghai" data-slug="qinghai" is-active aria-current="location"><span>青海</span><span class="sub-num">03</span></a>
+          <a href="../index.html#cat-guizhou" data-slug="guizhou"><span>贵州</span><span class="sub-num">04</span></a>
+          <a href="../index.html#cat-xiamen" data-slug="xiamen"><span>厦门</span><span class="sub-num">05</span></a>
+          <a href="../index.html#cat-sunrise-sunset" data-slug="sunrise-sunset"><span>日出日落</span><span class="sub-num">06</span></a>
+          <a href="../index.html#cat-nian" data-slug="nian"><span>年</span><span class="sub-num">07</span></a>
+      </span>
+    </span>
+    <a href="../about.html" data-nav="about">About Me</a>
+    <button class="nav-palette" id="palette-btn" type="button" aria-label="随机切换配色" title="随机切换配色（空格键）">
+      <span class="nav-palette-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="8.8" cy="8.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/></svg></span>
+    </button>
+  </nav>
 </header>
 
 <main class="site-main" id="main">
@@ -60,50 +78,59 @@
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span id="crumb-current" aria-current="page">青海</span>
     </nav>
-
-    <header class="series-header">
-      <p class="counter" id="series-counter">03 / 07</p>
-      <h1>青海：17 张摄影作品</h1>
-      <p class="eyebrow" id="series-eyebrow">QINGHAI</p>
-      <p class="series-desc" id="series-desc">本组以雪山、草原与公路为主题，共 17 张，按 01–17 编号排列。地点统一记为「青海」，不推测具体路线或地名。</p>
-      <p class="series-archive-note">标题采用中性编号，地点不推测；拍摄日期与 6 项拍摄参数由 JPEG 自动提取，缺失显示「未记录」。</p>
-      <p class="series-count" id="series-count">17 张</p>
-    </header>
-
-    <div class="photo-grid" id="photo-grid" data-prerendered="true">
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-015" aria-label="查看大图：青海 01，01 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-015-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="eager" decoding="sync" fetchpriority="high"></button></div><figcaption class="photo-caption"><p class="caption-index">01 / 17</p><p class="caption-title">青海 01</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-015.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-016" aria-label="查看大图：青海 02，02 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-016-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-016-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 02 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">02 / 17</p><p class="caption-title">青海 02</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-016.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-017" aria-label="查看大图：青海 03，03 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-017-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-017-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 03 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">03 / 17</p><p class="caption-title">青海 03</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-017.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-018" aria-label="查看大图：青海 04，04 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-018-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-018-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 04 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">04 / 17</p><p class="caption-title">青海 04</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-018.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-019" aria-label="查看大图：青海 05，05 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-019-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-019-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1800" height="1012" alt="青海 05 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">05 / 17</p><p class="caption-title">青海 05</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-019.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-020" aria-label="查看大图：青海 06，06 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-020-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-020-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 06 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">06 / 17</p><p class="caption-title">青海 06</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-020.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-021" aria-label="查看大图：青海 07，07 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-021-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-021-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 07 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">07 / 17</p><p class="caption-title">青海 07</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-021.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-022" aria-label="查看大图：青海 08，08 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-022-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-022-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 08 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">08 / 17</p><p class="caption-title">青海 08</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-022.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-023" aria-label="查看大图：青海 09，09 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-023-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-023-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 09 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">09 / 17</p><p class="caption-title">青海 09</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-023.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-024" aria-label="查看大图：青海 10，10 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-024-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-024-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 10 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">10 / 17</p><p class="caption-title">青海 10</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-024.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-025" aria-label="查看大图：青海 11，11 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-025-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-025-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="青海 11 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">11 / 17</p><p class="caption-title">青海 11</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-025.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-026" aria-label="查看大图：青海 12，12 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-026-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-026-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 12 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">12 / 17</p><p class="caption-title">青海 12</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-026.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-027" aria-label="查看大图：青海 13，13 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-027-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-027-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1600" height="900" alt="青海 13 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">13 / 17</p><p class="caption-title">青海 13</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-027.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-028" aria-label="查看大图：青海 14，14 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-028-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-028-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 14 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">14 / 17</p><p class="caption-title">青海 14</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-028.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-029" aria-label="查看大图：青海 15，15 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-029-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-029-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 15 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">15 / 17</p><p class="caption-title">青海 15</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-029.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-030" aria-label="查看大图：青海 16，16 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-030-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-030-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 16 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">16 / 17</p><p class="caption-title">青海 16</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-030.html">查看这张的拍摄参数</a></figcaption></figure>
-      <figure class="photo-card"><div class="photo-frame"><button type="button" class="photo-trigger" data-photo-id="p-2026-031" aria-label="查看大图：青海 17，17 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-031-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-031-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 17 风光摄影作品" loading="lazy" decoding="async"></button></div><figcaption class="photo-caption"><p class="caption-index">17 / 17</p><p class="caption-title">青海 17</p><p class="caption-meta">青海 / 2026</p><a class="caption-link" href="../photo/p-2026-031.html">查看这张的拍摄参数</a></figcaption></figure>
+  </div>
+    <div class="cat-cover" data-slug="qinghai">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="../assets/photos/full/qinghai/p-2026-015-1400w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w, ../assets/photos/full/qinghai/p-2026-015-1400w.jpg 1400w" sizes="100vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="eager" decoding="sync" fetchpriority="high"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">03</span>
+      <div class="cat-content">
+        <h1 class="cat-title" data-split>青海</h1>
+        <p class="cat-en">QINGHAI</p>
+        <p class="cat-desc">本组以雪山、草原与公路为主题，共 17 张，按 01–17 编号排列。地点统一记为「青海」，不推测具体路线或地名。</p>
+        
+      </div>
+      <span class="cat-side" aria-hidden="true">QINGHAI</span>
     </div>
-
-    <nav class="series-switcher" id="series-switcher" aria-label="系列切换" data-prerendered="true">
-      <div class="switch-cell switch-cell--prev"><a class="text-link" href="../series/xizang.html">← 上一组：西藏 </a></div>
-      <div class="switch-cell switch-cell--center"><a class="text-link text-link--muted" href="../index.html#series">回到全部系列</a></div>
+  <div class="container">
+    <div class="gallery" id="photo-grid" data-prerendered="true">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-015" aria-label="查看大图：青海 01，01 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-015-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="eager" decoding="sync" fetchpriority="high"></button><figcaption class="g-caption"><span class="g-index">01 / 17</span><span class="g-title">青海 01</span><a class="g-detail" href="../photo/p-2026-015.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/7.1 · 1/125s · 31.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-016" aria-label="查看大图：青海 02，02 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-016-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-016-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 17</span><span class="g-title">青海 02</span><a class="g-detail" href="../photo/p-2026-016.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/320s · 77mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-017" aria-label="查看大图：青海 03，03 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-017-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-017-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 17</span><span class="g-title">青海 03</span><a class="g-detail" href="../photo/p-2026-017.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/5 · 1/800s · 37mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-018" aria-label="查看大图：青海 04，04 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-018-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-018-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 17</span><span class="g-title">青海 04</span><a class="g-detail" href="../photo/p-2026-018.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6 · 1/320s · 59mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-019" aria-label="查看大图：青海 05，05 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-019-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-019-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1800" height="1012" alt="青海 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 17</span><span class="g-title">青海 05</span><a class="g-detail" href="../photo/p-2026-019.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/500s · 64mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-020" aria-label="查看大图：青海 06，06 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-020-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-020-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 17</span><span class="g-title">青海 06</span><a class="g-detail" href="../photo/p-2026-020.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/640s · 82mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-021" aria-label="查看大图：青海 07，07 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-021-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-021-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 07 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">07 / 17</span><span class="g-title">青海 07</span><a class="g-detail" href="../photo/p-2026-021.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/500s · 48mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-022" aria-label="查看大图：青海 08，08 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-022-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-022-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 08 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">08 / 17</span><span class="g-title">青海 08</span><a class="g-detail" href="../photo/p-2026-022.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/10 · 1/500s · 57mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-023" aria-label="查看大图：青海 09，09 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-023-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-023-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 09 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">09 / 17</span><span class="g-title">青海 09</span><a class="g-detail" href="../photo/p-2026-023.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/500s · 41mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-024" aria-label="查看大图：青海 10，10 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-024-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-024-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 10 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">10 / 17</span><span class="g-title">青海 10</span><a class="g-detail" href="../photo/p-2026-024.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/200s · 31mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-025" aria-label="查看大图：青海 11，11 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-025-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-025-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="青海 11 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">11 / 17</span><span class="g-title">青海 11</span><a class="g-detail" href="../photo/p-2026-025.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/160s · 96mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-026" aria-label="查看大图：青海 12，12 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-026-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-026-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 12 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">12 / 17</span><span class="g-title">青海 12</span><a class="g-detail" href="../photo/p-2026-026.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/320s · 24mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-027" aria-label="查看大图：青海 13，13 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-027-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-027-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1600" height="900" alt="青海 13 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">13 / 17</span><span class="g-title">青海 13</span><a class="g-detail" href="../photo/p-2026-027.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/80s · 84mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-028" aria-label="查看大图：青海 14，14 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-028-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-028-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 14 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">14 / 17</span><span class="g-title">青海 14</span><a class="g-detail" href="../photo/p-2026-028.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/1.8 · 1/40s · 85mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-029" aria-label="查看大图：青海 15，15 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-029-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-029-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 15 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">15 / 17</span><span class="g-title">青海 15</span><a class="g-detail" href="../photo/p-2026-029.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4.2 · 1/500s · 27.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-030" aria-label="查看大图：青海 16，16 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-030-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-030-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 16 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">16 / 17</span><span class="g-title">青海 16</span><a class="g-detail" href="../photo/p-2026-030.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4 · 1/125s · 24.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-031" aria-label="查看大图：青海 17，17 / 17"><img src="../assets/photos/thumb/qinghai/p-2026-031-800w.jpg" srcset="../assets/photos/thumb/qinghai/p-2026-031-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 17 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">17 / 17</span><span class="g-title">青海 17</span><a class="g-detail" href="../photo/p-2026-031.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4 · 1/125s · 24.5mm</span></figure>
+    </div>
+    <div class="series-switcher" id="series-switcher" aria-label="系列切换" data-prerendered="true">
+      <div class="switch-cell switch-cell--prev"><a class="text-link" href="../series/xizang.html">← 上一组：西藏</a></div>
+      <div class="switch-cell switch-cell--center"><a class="text-link text-link--muted" href="../index.html#works">回到全部作品</a></div>
       <div class="switch-cell switch-cell--next"><a class="text-link" href="../series/guizhou.html">下一组：贵州 →</a></div>
-    </nav>
+    </div>
   </div>
 </main>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p class="footer-meta"><span id="footer-copyright">© 2026 惊蛰</span> ｜ 站内照片未经书面许可不得转载</p>
-    <div class="footer-links">
-      <a class="text-link" href="../contact.html">联系合作</a>
-      <a class="text-link" href="../about.html">关于</a>
+<footer class="site-foot">
+  <div class="container">
+    <p class="foot-kicker section-label">HAVE A STORY TO TELL? · 合作与授权</p>
+    <h2 class="foot-title" data-split>聊聊合作</h2>
+    <div class="foot-email-row">
+      <a class="foot-mail" href="mailto:2410199152@qq.com?subject=%E6%91%84%E5%BD%B1%E4%BD%9C%E5%93%81%E5%90%88%E4%BD%9C%E5%92%A8%E8%AF%A2">2410199152@qq.com</a>
+      <button class="copy-email" type="button">复制邮箱</button>
+    </div>
+    <div class="foot-meta">
+      <span>© 2026 惊蛰 · All Rights Reserved</span>
+      <a href="../about.html">About Me</a>
+      <a href="#top">回到顶部 ↑</a>
     </div>
   </div>
 </footer>
@@ -113,6 +140,7 @@
 <script src="../js/data.js"></script>
 <script src="../js/lightbox.js"></script>
 <script src="../js/render.js"></script>
+<script src="../js/effects.js"></script>
 <script src="../js/nav.js"></script>
 </body>
 </html>

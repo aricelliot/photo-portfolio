@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-root=".">
+<html lang="zh-CN" data-palette="0" data-root=".">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,152 +33,249 @@
   ]
 }
 </script>
+<script>(function(){try{var p=localStorage.getItem('jz-palette');if(/^[0-4]$/.test(p))document.documentElement.setAttribute('data-palette',p);}catch(e){}var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var s=navigator.connection&&navigator.connection.saveData;if(s)document.documentElement.setAttribute('data-save-data','1');if(!r&&!s)document.documentElement.classList.add('js');})();</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./css/main.css">
 </head>
-<body data-page="home">
+<body data-page="home" id="top">
 <a class="skip-link" href="#main">跳到主要内容</a>
-
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a class="site-brand" href="./index.html">
-      <span class="brand-cn">惊蛰</span>
-      <span class="brand-en">JINGZHE</span>
-    </a>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="菜单"></button>
-    <nav class="site-nav" id="site-nav" aria-label="主导航">
-      <a href="./index.html#series" data-nav="works" aria-current="page">作品</a>
-      <a href="./about.html" data-nav="about">关于</a>
-      <a href="./contact.html" data-nav="contact">联系</a>
-    </nav>
+<div class="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <span class="preloader-name">惊蛰</span>
+    <span class="preloader-en">JINGZHE — PHOTOGRAPHY</span>
+    <span class="preloader-bar"><i></i></span>
   </div>
+</div>
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<p class="sr-only" id="palette-live" aria-live="polite"></p>
+<p class="sr-only" id="copy-status" aria-live="polite"></p>
+
+<header class="site-head" id="site-head">
+  <a class="brand" href="./index.html">惊蛰<span>JINGZHE</span></a>
+  <nav class="site-nav" aria-label="主导航">
+    <span class="nav-item" id="nav-photographs">
+      <a href="#works" id="nav-photographs-link" data-nav="works" aria-expanded="false" class="is-active" aria-current="page">Photographs</a>
+      <span class="nav-sub" id="nav-sub" data-prerendered="true">
+          <a href="./index.html#cat-guilin" data-slug="guilin"><span>桂林</span><span class="sub-num">01</span></a>
+          <a href="./index.html#cat-xizang" data-slug="xizang"><span>西藏</span><span class="sub-num">02</span></a>
+          <a href="./index.html#cat-qinghai" data-slug="qinghai"><span>青海</span><span class="sub-num">03</span></a>
+          <a href="./index.html#cat-guizhou" data-slug="guizhou"><span>贵州</span><span class="sub-num">04</span></a>
+          <a href="./index.html#cat-xiamen" data-slug="xiamen"><span>厦门</span><span class="sub-num">05</span></a>
+          <a href="./index.html#cat-sunrise-sunset" data-slug="sunrise-sunset"><span>日出日落</span><span class="sub-num">06</span></a>
+          <a href="./index.html#cat-nian" data-slug="nian"><span>年</span><span class="sub-num">07</span></a>
+      </span>
+    </span>
+    <a href="./about.html" data-nav="about">About Me</a>
+    <button class="nav-palette" id="palette-btn" type="button" aria-label="随机切换配色" title="随机切换配色（空格键）">
+      <span class="nav-palette-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="8.8" cy="8.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/></svg></span>
+    </button>
+  </nav>
 </header>
 
 <main class="site-main" id="main">
   <section class="hero" aria-labelledby="page-title">
-    <div class="container hero-inner">
-      <p class="eyebrow">JINGZHE</p>
-      <h1 id="page-title">按七个系列阅读个人摄影作品集</h1>
-      <p class="hero-lead">七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。</p>
-      <div class="hero-actions">
-        <button class="btn btn--primary" id="browse-series" type="button">浏览七个系列</button>
-        <a class="text-link" href="./about.html">查看拍摄理念</a>
-      </div>
-      <p class="hero-scroll-hint">向下，01 / 07</p>
+    <div class="hero-media" data-parallax="0.26">
+      <img class="img" src="./assets/photos/full/guilin/p-2026-001-1600w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-001-800w.jpg 800w, ./assets/photos/full/guilin/p-2026-001-1600w.jpg 1600w" sizes="100vw" width="1600" height="1067" alt="桂林 01 风光摄影作品" loading="eager" decoding="sync" fetchpriority="high">
     </div>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <p class="hero-kicker">JINGZHE · PHOTOGRAPHY</p>
+      <h1 class="hero-title" id="page-title" data-split>按七个系列阅读个人摄影作品集</h1>
+      <p class="hero-sub">七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。</p>
+    </div>
+    <span class="hero-side" aria-hidden="true">WANDER · SHOOT · SHARE</span>
+    <div class="hero-scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
   </section>
 
-  <section class="series-gates" id="series-gates" aria-label="系列门" data-prerendered="true">
-    <a class="series-gate" id="gate-01" href="./series/guilin.html" aria-label="桂林，进入系列 01">
-      <div class="gate-visual"><img class="gate-cover-img first-cover" src="./assets/photos/thumb/guilin/p-2026-001-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="1600" height="1067" alt="桂林 01 风光摄影作品" loading="eager" decoding="sync" fetchpriority="high"></div>
-      <div class="gate-text">
-        <p class="counter">01 / 07</p>
-        <h2 class="gate-title">桂林</h2>
-        <p class="gate-subtitle">喀斯特峰林与漓江水面。</p>
-        <p class="eyebrow">GUILIN</p>
-        <p class="gate-meta">2026 · 14 张</p>
-        <span class="gate-cta">进入 01 桂林 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-02" href="./series/xizang.html" aria-label="西藏，进入系列 02">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/xizang/p-2025-001-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="2400" height="1350" alt="西藏 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">02 / 07</p>
-        <h2 class="gate-title">西藏</h2>
-        <p class="gate-subtitle">雪山与高原湖泊。</p>
-        <p class="eyebrow">XIZANG</p>
-        <p class="gate-meta">2025 · 20 张</p>
-        <span class="gate-cta">进入 02 西藏 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-03" href="./series/qinghai.html" aria-label="青海，进入系列 03">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/qinghai/p-2026-015-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">03 / 07</p>
-        <h2 class="gate-title">青海</h2>
-        <p class="gate-subtitle">雪山、草原与公路。</p>
-        <p class="eyebrow">QINGHAI</p>
-        <p class="gate-meta">2026 · 17 张</p>
-        <span class="gate-cta">进入 03 青海 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-04" href="./series/guizhou.html" aria-label="贵州，进入系列 04">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/guizhou/p-2026-032-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-032-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="2000" height="1125" alt="贵州 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">04 / 07</p>
-        <h2 class="gate-title">贵州</h2>
-        <p class="gate-subtitle">山水、瀑布与村寨。</p>
-        <p class="eyebrow">GUIZHOU</p>
-        <p class="gate-meta">2025–2026 · 12 张</p>
-        <span class="gate-cta">进入 04 贵州 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-05" href="./series/xiamen.html" aria-label="厦门，进入系列 05">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/xiamen/p-2024-001-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="2400" height="1509" alt="厦门 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">05 / 07</p>
-        <h2 class="gate-title">厦门</h2>
-        <p class="gate-subtitle">海岸与老城。</p>
-        <p class="eyebrow">XIAMEN</p>
-        <p class="gate-meta">2024 · 10 张</p>
-        <span class="gate-cta">进入 05 厦门 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-06" href="./series/sunrise-sunset.html" aria-label="日出日落，进入系列 06">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/sunrise-sunset/p-2026-043-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-043-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="2400" height="1350" alt="日出日落 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">06 / 07</p>
-        <h2 class="gate-title">日出日落</h2>
-        <p class="gate-subtitle">一天里光最薄的那一段。</p>
-        <p class="eyebrow">SUNRISE · SUNSET</p>
-        <p class="gate-meta">2025–2026 · 6 张</p>
-        <span class="gate-cta">进入 06 日出日落 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="series-gate" id="gate-07" href="./series/nian.html" aria-label="年，进入系列 07">
-      <div class="gate-visual"><img class="gate-cover-img" src="./assets/photos/thumb/nian/p-2026-048-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-048-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 42vw" width="2400" height="1350" alt="年 01 风光摄影作品" loading="lazy" decoding="async"></div>
-      <div class="gate-text">
-        <p class="counter">07 / 07</p>
-        <h2 class="gate-title">年</h2>
-        <p class="gate-subtitle">年度精选：旅行、街景、人文与烟花。</p>
-        <p class="eyebrow">YEAR</p>
-        <p class="gate-meta">2024–2026 · 24 张</p>
-        <span class="gate-cta">进入 07 年 <span class="gate-cta-arrow" aria-hidden="true">→</span></span>
-      </div>
-    </a>
+  <section class="intro" aria-label="引言">
+    <div class="container"><p class="intro-text" data-split>按地点与年份归档，不替照片补写情绪。拍摄日期与六项参数由 JPEG 自动提取。</p></div>
   </section>
 
-  <section class="index-section" id="series" aria-labelledby="index-title">
+  <section class="works" id="works" aria-labelledby="works-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id="index-title">全部作品索引</h2>
-        <p class="eyebrow">INDEX</p>
+      <div class="works-head">
+        <p class="section-label">SELECTED WORKS · 作品</p>
+        <h2 class="works-title" id="works-title" data-split>作品 Works</h2>
       </div>
-      <div class="index-table" id="series-index" data-prerendered="true">
-        <div class="index-head"><span class="index-cell">编号</span><span class="index-cell">系列</span><span class="index-cell">年份</span><span class="index-cell">作品数</span><span class="index-cell">地点概览</span></div>
-        <a class="index-row" href="./series/guilin.html"><span class="index-cell index-cell--num">01</span><span class="index-cell index-cell--series"><span class="index-series-name">桂林</span><span class="index-series-meta">桂林 · 2026</span></span><span class="index-cell index-cell--year">2026</span><span class="index-cell index-cell--count">14 张</span><span class="index-cell index-cell--location">桂林</span></a>
-        <a class="index-row" href="./series/qinghai.html"><span class="index-cell index-cell--num">03</span><span class="index-cell index-cell--series"><span class="index-series-name">青海</span><span class="index-series-meta">青海 · 2026</span></span><span class="index-cell index-cell--year">2026</span><span class="index-cell index-cell--count">17 张</span><span class="index-cell index-cell--location">青海</span></a>
-        <a class="index-row" href="./series/guizhou.html"><span class="index-cell index-cell--num">04</span><span class="index-cell index-cell--series"><span class="index-series-name">贵州</span><span class="index-series-meta">贵州 · 2025–2026</span></span><span class="index-cell index-cell--year">2025–2026</span><span class="index-cell index-cell--count">12 张</span><span class="index-cell index-cell--location">贵州</span></a>
-        <a class="index-row" href="./series/sunrise-sunset.html"><span class="index-cell index-cell--num">06</span><span class="index-cell index-cell--series"><span class="index-series-name">日出日落</span><span class="index-series-meta">地点未详 · 2025–2026</span></span><span class="index-cell index-cell--year">2025–2026</span><span class="index-cell index-cell--count">6 张</span><span class="index-cell index-cell--location">地点未详</span></a>
-        <a class="index-row" href="./series/nian.html"><span class="index-cell index-cell--num">07</span><span class="index-cell index-cell--series"><span class="index-series-name">年</span><span class="index-series-meta">年度精选 · 旅行 / 街景 / 人文 / 烟花 · 2024–2026</span></span><span class="index-cell index-cell--year">2024–2026</span><span class="index-cell index-cell--count">24 张</span><span class="index-cell index-cell--location">年度精选 · 旅行 / 街景 / 人文 / 烟花</span></a>
-        <a class="index-row" href="./series/xizang.html"><span class="index-cell index-cell--num">02</span><span class="index-cell index-cell--series"><span class="index-series-name">西藏</span><span class="index-series-meta">西藏 · 2025</span></span><span class="index-cell index-cell--year">2025</span><span class="index-cell index-cell--count">20 张</span><span class="index-cell index-cell--location">西藏</span></a>
-        <a class="index-row" href="./series/xiamen.html"><span class="index-cell index-cell--num">05</span><span class="index-cell index-cell--series"><span class="index-series-name">厦门</span><span class="index-series-meta">厦门 · 2024</span></span><span class="index-cell index-cell--year">2024</span><span class="index-cell index-cell--count">10 张</span><span class="index-cell index-cell--location">厦门</span></a>
+    </div>
+    <div id="gallery-root" data-prerendered="true">
+  <section class="category" id="cat-guilin">
+    <div class="cat-cover" data-slug="guilin">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/guilin/p-2026-001-1600w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-001-800w.jpg 800w, ./assets/photos/full/guilin/p-2026-001-1600w.jpg 1600w" sizes="100vw" width="1600" height="1067" alt="桂林 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">01</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>桂林</h2>
+        <p class="cat-en">GUILIN</p>
+        <p class="cat-desc">本组以喀斯特峰林与漓江水面为主题，共 14 张，按 01–14 编号排列。地点统一记为「桂林」，不推测具体机位。</p>
+        <a class="cat-link" href="./series/guilin.html">查看该系列全部 14 张 →</a>
       </div>
-      <p class="index-note">共 103 张。年份按各张照片 EXIF 拍摄日期汇总（2024–2026），不逐组预设。</p>
-      <div class="index-cta">
-        <p class="prose">有画册、刊物或品牌用图需求，可以写信。</p>
-        <a class="btn btn--primary" href="./contact.html">写一封邮件</a>
+      <span class="cat-side" aria-hidden="true">GUILIN</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-guilin">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-001" aria-label="查看大图：桂林 01，01 / 14"><img src="./assets/photos/thumb/guilin/p-2026-001-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1600" height="1067" alt="桂林 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 14</span><span class="g-title">桂林 01</span><a class="g-detail" href="./photo/p-2026-001.html">查看这张的拍摄参数</a></figcaption></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-002" aria-label="查看大图：桂林 02，02 / 14"><img src="./assets/photos/thumb/guilin/p-2026-002-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-002-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="桂林 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 14</span><span class="g-title">桂林 02</span><a class="g-detail" href="./photo/p-2026-002.html">查看这张的拍摄参数</a></figcaption></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-003" aria-label="查看大图：桂林 03，03 / 14"><img src="./assets/photos/thumb/guilin/p-2026-003-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-003-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="桂林 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 14</span><span class="g-title">桂林 03</span><a class="g-detail" href="./photo/p-2026-003.html">查看这张的拍摄参数</a></figcaption></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-004" aria-label="查看大图：桂林 04，04 / 14"><img src="./assets/photos/thumb/guilin/p-2026-004-720w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-004-720w.jpg 720w" sizes="(max-width: 719px) 100vw, 50vw" width="1400" height="788" alt="桂林 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 14</span><span class="g-title">桂林 04</span><a class="g-detail" href="./photo/p-2026-004.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/40s · 24.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-005" aria-label="查看大图：桂林 05，05 / 14"><img src="./assets/photos/thumb/guilin/p-2026-005-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-005-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="桂林 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 14</span><span class="g-title">桂林 05</span><a class="g-detail" href="./photo/p-2026-005.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/100s · 51mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-006" aria-label="查看大图：桂林 06，06 / 14"><img src="./assets/photos/thumb/guilin/p-2026-006-800w.jpg" srcset="./assets/photos/thumb/guilin/p-2026-006-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="桂林 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 14</span><span class="g-title">桂林 06</span><a class="g-detail" href="./photo/p-2026-006.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/5 · 1/30s · 25.5mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/guilin.html">进入 桂林 · 全部 14 张 →</a></div>
+  </section>
+  <section class="category" id="cat-xizang">
+    <div class="cat-cover" data-slug="xizang">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/xizang/p-2025-001-2400w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-001-800w.jpg 800w, ./assets/photos/full/xizang/p-2025-001-2400w.jpg 2400w" sizes="100vw" width="2400" height="1350" alt="西藏 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">02</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>西藏</h2>
+        <p class="cat-en">XIZANG</p>
+        <p class="cat-desc">本组以雪山与高原湖泊为主题，共 20 张，按 01–20 编号排列。地点统一记为「西藏」，不推测具体县市或景点。</p>
+        <a class="cat-link" href="./series/xizang.html">查看该系列全部 20 张 →</a>
       </div>
+      <span class="cat-side" aria-hidden="true">XIZANG</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-xizang">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-001" aria-label="查看大图：西藏 01，01 / 20"><img src="./assets/photos/thumb/xizang/p-2025-001-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 20</span><span class="g-title">西藏 01</span><a class="g-detail" href="./photo/p-2025-001.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/2.8 · 30s · 23.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-002" aria-label="查看大图：西藏 02，02 / 20"><img src="./assets/photos/thumb/xizang/p-2025-002-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-002-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 20</span><span class="g-title">西藏 02</span><a class="g-detail" href="./photo/p-2025-002.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4 · 1/320s · 120mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-003" aria-label="查看大图：西藏 03，03 / 20"><img src="./assets/photos/thumb/xizang/p-2025-003-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-003-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 20</span><span class="g-title">西藏 03</span><a class="g-detail" href="./photo/p-2025-003.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/200s · 93mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-004" aria-label="查看大图：西藏 04，04 / 20"><img src="./assets/photos/thumb/xizang/p-2025-004-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-004-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 20</span><span class="g-title">西藏 04</span><a class="g-detail" href="./photo/p-2025-004.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/10 · 1/100s · 27.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-005" aria-label="查看大图：西藏 05，05 / 20"><img src="./assets/photos/thumb/xizang/p-2025-005-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-005-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 20</span><span class="g-title">西藏 05</span><a class="g-detail" href="./photo/p-2025-005.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/5.6 · 1/800s · 27mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-006" aria-label="查看大图：西藏 06，06 / 20"><img src="./assets/photos/thumb/xizang/p-2025-006-800w.jpg" srcset="./assets/photos/thumb/xizang/p-2025-006-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="西藏 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 20</span><span class="g-title">西藏 06</span><a class="g-detail" href="./photo/p-2025-006.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4 · 1/640s · 48mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/xizang.html">进入 西藏 · 全部 20 张 →</a></div>
+  </section>
+  <section class="category" id="cat-qinghai">
+    <div class="cat-cover" data-slug="qinghai">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/qinghai/p-2026-015-1400w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w, ./assets/photos/full/qinghai/p-2026-015-1400w.jpg 1400w" sizes="100vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">03</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>青海</h2>
+        <p class="cat-en">QINGHAI</p>
+        <p class="cat-desc">本组以雪山、草原与公路为主题，共 17 张，按 01–17 编号排列。地点统一记为「青海」，不推测具体路线或地名。</p>
+        <a class="cat-link" href="./series/qinghai.html">查看该系列全部 17 张 →</a>
+      </div>
+      <span class="cat-side" aria-hidden="true">QINGHAI</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-qinghai">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-015" aria-label="查看大图：青海 01，01 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-015-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-015-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1400" height="788" alt="青海 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 17</span><span class="g-title">青海 01</span><a class="g-detail" href="./photo/p-2026-015.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/7.1 · 1/125s · 31.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-016" aria-label="查看大图：青海 02，02 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-016-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-016-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 17</span><span class="g-title">青海 02</span><a class="g-detail" href="./photo/p-2026-016.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/320s · 77mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-017" aria-label="查看大图：青海 03，03 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-017-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-017-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 17</span><span class="g-title">青海 03</span><a class="g-detail" href="./photo/p-2026-017.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/5 · 1/800s · 37mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-018" aria-label="查看大图：青海 04，04 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-018-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-018-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 17</span><span class="g-title">青海 04</span><a class="g-detail" href="./photo/p-2026-018.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6 · 1/320s · 59mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-019" aria-label="查看大图：青海 05，05 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-019-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-019-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1800" height="1012" alt="青海 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 17</span><span class="g-title">青海 05</span><a class="g-detail" href="./photo/p-2026-019.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/500s · 64mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-020" aria-label="查看大图：青海 06，06 / 17"><img src="./assets/photos/thumb/qinghai/p-2026-020-800w.jpg" srcset="./assets/photos/thumb/qinghai/p-2026-020-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="青海 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 17</span><span class="g-title">青海 06</span><a class="g-detail" href="./photo/p-2026-020.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/640s · 82mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/qinghai.html">进入 青海 · 全部 17 张 →</a></div>
+  </section>
+  <section class="category" id="cat-guizhou">
+    <div class="cat-cover" data-slug="guizhou">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/guizhou/p-2026-032-2000w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-032-800w.jpg 800w, ./assets/photos/full/guizhou/p-2026-032-2000w.jpg 2000w" sizes="100vw" width="2000" height="1125" alt="贵州 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">04</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>贵州</h2>
+        <p class="cat-en">GUIZHOU</p>
+        <p class="cat-desc">本组以山水、瀑布与村寨为主题，共 12 张，按 01–12 编号排列。地点统一记为「贵州」，不推测具体村寨或景区。</p>
+        <a class="cat-link" href="./series/guizhou.html">查看该系列全部 12 张 →</a>
+      </div>
+      <span class="cat-side" aria-hidden="true">GUIZHOU</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-guizhou">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-032" aria-label="查看大图：贵州 01，01 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-032-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-032-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="贵州 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 12</span><span class="g-title">贵州 01</span><a class="g-detail" href="./photo/p-2026-032.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/100s · 110mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-033" aria-label="查看大图：贵州 02，02 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-033-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-033-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="贵州 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 12</span><span class="g-title">贵州 02</span><a class="g-detail" href="./photo/p-2026-033.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/125s · 60mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-034" aria-label="查看大图：贵州 03，03 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-034-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-034-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1600" height="900" alt="贵州 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 12</span><span class="g-title">贵州 03</span><a class="g-detail" href="./photo/p-2026-034.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/250s · 32mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-035" aria-label="查看大图：贵州 04，04 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-035-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-035-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="贵州 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 12</span><span class="g-title">贵州 04</span><a class="g-detail" href="./photo/p-2026-035.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/100s · 24mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-036" aria-label="查看大图：贵州 05，05 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-036-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-036-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1600" height="2400" alt="贵州 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 12</span><span class="g-title">贵州 05</span><a class="g-detail" href="./photo/p-2026-036.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/800s · 29.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-037" aria-label="查看大图：贵州 06，06 / 12"><img src="./assets/photos/thumb/guizhou/p-2026-037-800w.jpg" srcset="./assets/photos/thumb/guizhou/p-2026-037-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="贵州 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 12</span><span class="g-title">贵州 06</span><a class="g-detail" href="./photo/p-2026-037.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/125s · 24mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/guizhou.html">进入 贵州 · 全部 12 张 →</a></div>
+  </section>
+  <section class="category" id="cat-xiamen">
+    <div class="cat-cover" data-slug="xiamen">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/xiamen/p-2024-001-2400w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-001-800w.jpg 800w, ./assets/photos/full/xiamen/p-2024-001-2400w.jpg 2400w" sizes="100vw" width="2400" height="1509" alt="厦门 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">05</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>厦门</h2>
+        <p class="cat-en">XIAMEN</p>
+        <p class="cat-desc">本组以海岸与老城为主题，共 10 张，按 01–10 编号排列。地点统一记为「厦门」，不推测具体街区或海岸点。</p>
+        <a class="cat-link" href="./series/xiamen.html">查看该系列全部 10 张 →</a>
+      </div>
+      <span class="cat-side" aria-hidden="true">XIAMEN</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-xiamen">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-001" aria-label="查看大图：厦门 01，01 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-001-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-001-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1509" alt="厦门 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 10</span><span class="g-title">厦门 01</span><a class="g-detail" href="./photo/p-2024-001.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/10 · 1/80s · 130mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-002" aria-label="查看大图：厦门 02，02 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-002-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-002-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1600" alt="厦门 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 10</span><span class="g-title">厦门 02</span><a class="g-detail" href="./photo/p-2024-002.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/10 · 1/200s · 24mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-003" aria-label="查看大图：厦门 03，03 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-003-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-003-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1600" alt="厦门 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 10</span><span class="g-title">厦门 03</span><a class="g-detail" href="./photo/p-2024-003.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/25s · 135mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-004" aria-label="查看大图：厦门 04，04 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-004-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-004-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1238" alt="厦门 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 10</span><span class="g-title">厦门 04</span><a class="g-detail" href="./photo/p-2024-004.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/10s · 105mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-005" aria-label="查看大图：厦门 05，05 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-005-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-005-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1450" alt="厦门 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 10</span><span class="g-title">厦门 05</span><a class="g-detail" href="./photo/p-2024-005.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/40s · 71mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2024-006" aria-label="查看大图：厦门 06，06 / 10"><img src="./assets/photos/thumb/xiamen/p-2024-006-800w.jpg" srcset="./assets/photos/thumb/xiamen/p-2024-006-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1505" alt="厦门 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 10</span><span class="g-title">厦门 06</span><a class="g-detail" href="./photo/p-2024-006.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/30s · 24mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/xiamen.html">进入 厦门 · 全部 10 张 →</a></div>
+  </section>
+  <section class="category" id="cat-sunrise-sunset">
+    <div class="cat-cover" data-slug="sunrise-sunset">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/sunrise-sunset/p-2026-043-2400w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-043-800w.jpg 800w, ./assets/photos/full/sunrise-sunset/p-2026-043-2400w.jpg 2400w" sizes="100vw" width="2400" height="1350" alt="日出日落 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">06</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>日出日落</h2>
+        <p class="cat-en">SUNRISE · SUNSET</p>
+        <p class="cat-desc">本组按日出与日落的光线主题归档，共 6 张，按 01–06 编号排列。文件夹未对应单一地点，地点统一记为「地点未详」。</p>
+        <a class="cat-link" href="./series/sunrise-sunset.html">查看该系列全部 6 张 →</a>
+      </div>
+      <span class="cat-side" aria-hidden="true">SUNRISE · SUNSET</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-sunrise-sunset">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-043" aria-label="查看大图：日出日落 01，01 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2026-043-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-043-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="日出日落 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 06</span><span class="g-title">日出日落 01</span><a class="g-detail" href="./photo/p-2026-043.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/125s · 99mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-044" aria-label="查看大图：日出日落 02，02 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2026-044-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-044-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="日出日落 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 06</span><span class="g-title">日出日落 02</span><a class="g-detail" href="./photo/p-2026-044.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/100s · 200mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-045" aria-label="查看大图：日出日落 03，03 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2026-045-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-045-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="日出日落 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 06</span><span class="g-title">日出日落 03</span><a class="g-detail" href="./photo/p-2026-045.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/20s · 28.5mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-046" aria-label="查看大图：日出日落 04，04 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2026-046-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-046-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="日出日落 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 06</span><span class="g-title">日出日落 04</span><a class="g-detail" href="./photo/p-2026-046.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/50s · 104mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-047" aria-label="查看大图：日出日落 05，05 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2026-047-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2026-047-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="日出日落 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 06</span><span class="g-title">日出日落 05</span><a class="g-detail" href="./photo/p-2026-047.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/1.8 · 1/400s · 85mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2025-022" aria-label="查看大图：日出日落 06，06 / 06"><img src="./assets/photos/thumb/sunrise-sunset/p-2025-022-800w.jpg" srcset="./assets/photos/thumb/sunrise-sunset/p-2025-022-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="日出日落 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 06</span><span class="g-title">日出日落 06</span><a class="g-detail" href="./photo/p-2025-022.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/9 · 1/1000s · 135mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/sunrise-sunset.html">进入 日出日落 · 全部 6 张 →</a></div>
+  </section>
+  <section class="category" id="cat-nian">
+    <div class="cat-cover" data-slug="nian">
+      <div class="cat-cover-media" data-parallax="0.18"><img class="img" src="./assets/photos/full/nian/p-2026-048-2400w.jpg" srcset="./assets/photos/thumb/nian/p-2026-048-800w.jpg 800w, ./assets/photos/full/nian/p-2026-048-2400w.jpg 2400w" sizes="100vw" width="2400" height="1350" alt="年 01 风光摄影作品" loading="lazy" decoding="async"></div>
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">07</span>
+      <div class="cat-content">
+        <h2 class="cat-title" data-split>年</h2>
+        <p class="cat-en">YEAR</p>
+        <p class="cat-desc">本组是年度精选合集，共 24 张，收录旅行、街景、人文与烟花等画面，不按单一地点或纯风光归类，按 01–24 编号排列。地点统一记为「地点未详」。</p>
+        <a class="cat-link" href="./series/nian.html">查看该系列全部 24 张 →</a>
+      </div>
+      <span class="cat-side" aria-hidden="true">YEAR</span>
+    </div>
+    <div class="gallery container" data-prerendered="true" data-series-id="s-nian">
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-048" aria-label="查看大图：年 01，01 / 24"><img src="./assets/photos/thumb/nian/p-2026-048-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-048-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="年 01 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">01 / 24</span><span class="g-title">年 01</span><a class="g-detail" href="./photo/p-2026-048.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/4 · 1/25s · 24mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-049" aria-label="查看大图：年 02，02 / 24"><img src="./assets/photos/thumb/nian/p-2026-049-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-049-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="年 02 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">02 / 24</span><span class="g-title">年 02</span><a class="g-detail" href="./photo/p-2026-049.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/1.8 · 1/320s · 50mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-050" aria-label="查看大图：年 03，03 / 24"><img src="./assets/photos/thumb/nian/p-2026-050-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-050-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1800" height="1013" alt="年 03 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">03 / 24</span><span class="g-title">年 03</span><a class="g-detail" href="./photo/p-2026-050.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/5.6 · 1/320s · 44mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-051" aria-label="查看大图：年 04，04 / 24"><img src="./assets/photos/thumb/nian/p-2026-051-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-051-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="1400" height="788" alt="年 04 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">04 / 24</span><span class="g-title">年 04</span><a class="g-detail" href="./photo/p-2026-051.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/7.1 · 1/60s · 24mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-052" aria-label="查看大图：年 05，05 / 24"><img src="./assets/photos/thumb/nian/p-2026-052-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-052-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2400" height="1350" alt="年 05 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">05 / 24</span><span class="g-title">年 05</span><a class="g-detail" href="./photo/p-2026-052.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/6.3 · 1/250s · 120mm</span></figure>
+      <figure class="g-item reveal"><button type="button" class="g-trigger photo-trigger" data-photo-id="p-2026-053" aria-label="查看大图：年 06，06 / 24"><img src="./assets/photos/thumb/nian/p-2026-053-800w.jpg" srcset="./assets/photos/thumb/nian/p-2026-053-800w.jpg 800w" sizes="(max-width: 719px) 100vw, 50vw" width="2000" height="1125" alt="年 06 风光摄影作品" loading="lazy" decoding="async"></button><figcaption class="g-caption"><span class="g-index">06 / 24</span><span class="g-title">年 06</span><a class="g-detail" href="./photo/p-2026-053.html">查看这张的拍摄参数</a></figcaption><span class="g-meta">f/8 · 1/40s · 31mm</span></figure>
+    </div>
+    <div class="gallery-more"><a class="text-link" href="./series/nian.html">进入 年 · 全部 24 张 →</a></div>
+  </section>
     </div>
   </section>
 </main>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p class="footer-meta"><span id="footer-copyright">© 2026 惊蛰</span> ｜ 站内照片未经书面许可不得转载</p>
-    <div class="footer-links">
-      <a class="text-link" href="./contact.html">联系合作</a>
-      <a class="text-link" href="./about.html">关于</a>
+<footer class="site-foot">
+  <div class="container">
+    <p class="foot-kicker section-label">HAVE A STORY TO TELL? · 合作与授权</p>
+    <h2 class="foot-title" data-split>聊聊合作</h2>
+    <div class="foot-email-row">
+      <a class="foot-mail" href="mailto:2410199152@qq.com?subject=%E6%91%84%E5%BD%B1%E4%BD%9C%E5%93%81%E5%90%88%E4%BD%9C%E5%92%A8%E8%AF%A2">2410199152@qq.com</a>
+      <button class="copy-email" type="button">复制邮箱</button>
+    </div>
+    <div class="foot-meta">
+      <span>© 2026 惊蛰 · All Rights Reserved</span>
+      <a href="./about.html">About Me</a>
+      <a href="#top">回到顶部 ↑</a>
     </div>
   </div>
 </footer>
@@ -188,6 +285,7 @@
 <script src="./js/data.js"></script>
 <script src="./js/lightbox.js"></script>
 <script src="./js/render.js"></script>
+<script src="./js/effects.js"></script>
 <script src="./js/nav.js"></script>
 </body>
 </html>

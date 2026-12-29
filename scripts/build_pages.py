@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""由 data/series.json 与 data/photos.json 生成全站 114 个静态 HTML、
+"""由 data/series.json 与 data/photos.json 生成 Starglow 全站 113 个静态 HTML、
 sitemap.xml（110 个内容页）、robots.txt、assets/og/og-default.jpg，
 并同步 js/render.js 的 DETAIL_SLUGS 白名单与展示文案常量。
 
-TDK / H1 / 正文严格取自 docs/content-plan.md；视觉与无障碍遵循 docs/design-spec.md；
+视觉与交互严格遵循 docs/design-spec-starglow.md；
 所有绝对 URL 使用站点基础地址 BASE（https://aricelliot.github.io/photo-portfolio）。
+全站无 contact.html、无「联系页」措辞；联系入口统一为页脚大号邮箱 + 复制按钮。
 
 用法（仓库根执行）：
     python scripts/build_pages.py
-    python scripts/build_pages.py --clean-legacy    # 同时移除占位期 7 个旧示例页
 """
 
 import argparse
@@ -17,6 +17,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 from PIL import Image, ImageOps
 
@@ -24,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://aricelliot.github.io/photo-portfolio"
 SITE_NAME = "惊蛰"
 SITE_EN = "JINGZHE"
+EMAIL = "2410199152@qq.com"
+SUBJECT = "摄影作品合作咨询"
+MAILTO = f"mailto:{EMAIL}?subject={quote(SUBJECT)}"
 
 # content-plan.md §2.1 / §2.2 / §4.2 的展示文案常量（不写入 JSON 契约）
 PRESENTATION = {
@@ -93,13 +97,25 @@ PRESENTATION = {
     },
 }
 
-ARCHIVE_NOTE = "标题采用中性编号，地点不推测；拍摄日期与 6 项拍摄参数由 JPEG 自动提取，缺失显示「未记录」。"
-LEGACY_PAGES = [
-    "series/guilin-landscape.html", "series/yunnan-dawn.html",
-    "series/coast-long-exposure.html", "series/mountain-mist.html",
-    "photo/longji-dawn-mist.html", "photo/guilin-karst-layers.html",
-    "photo/valley-mist.html",
-]
+PALETTE_BOOT = ("(function(){try{var p=localStorage.getItem('jz-palette');"
+                "if(/^[0-4]$/.test(p))document.documentElement.setAttribute('data-palette',p);}"
+                "catch(e){}var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;"
+                "var s=navigator.connection&&navigator.connection.saveData;"
+                "if(s)document.documentElement.setAttribute('data-save-data','1');"
+                "if(!r&&!s)document.documentElement.classList.add('js');})();")
+
+PALETTE_ICON = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                'stroke-width="1.6" aria-hidden="true">'
+                '<circle cx="12" cy="12" r="8.5"/>'
+                '<circle cx="8.8" cy="8.8" r="1.7" fill="currentColor" stroke="none"/>'
+                '<circle cx="15.4" cy="9.2" r="1.7" fill="currentColor" stroke="none"/>'
+                '<circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none"/></svg>')
+
+SIZES = {
+    "grid": "(max-width: 719px) 100vw, 50vw",
+    "cover": "100vw",
+    "full": "100vw",
+}
 
 
 def esc(s):
@@ -110,17 +126,26 @@ def pad2(n):
     return f"{n:02d}"
 
 
-SIZES = {
-    "grid": "(max-width: 719px) 100vw, 50vw",
-    "cover": "(max-width: 719px) 100vw, 42vw",
-    "full": "100vw",
-}
+def root_of(rel):
+    return ".." if "/" in rel else "."
+
+
+def year_text(s):
+    return "年份未记录" if s["year"] == 0 else (s["yearRange"] or str(s["year"]))
+
+
+def exif_triplet(p):
+    """图下右常显 f/8 · 1/250s · 35mm；三项均为未记录时不渲染该行。"""
+    parts = [p["aperture"], p["shutter"], p["focalLength"]]
+    if all(v == "未记录" for v in parts):
+        return ""
+    return " · ".join(parts)
 
 
 def build_srcset(photo, prefix, mode):
-    """与 js/data.js buildSrcset 同规则：grid/cover 取 width<=1200，full 取全部。"""
+    """与 js/data.js buildSrcset 同规则：grid 取 width<=1200，cover/full 取全部。"""
     candidates = sorted(photo["srcset"], key=lambda c: c["width"])
-    max_w = None if mode == "full" else 1200
+    max_w = 1200 if mode == "grid" else None
     picked = [c for c in candidates if max_w is None or c["width"] <= max_w]
     if not picked:
         return ""
@@ -128,8 +153,7 @@ def build_srcset(photo, prefix, mode):
 
 
 def img_tag(photo, prefix, mode, eager=False, cls=None):
-    """与 js/data.js buildImage 输出一致的 <img>（宽高/alt/srcset/sizes/loading）。"""
-    src_rel = photo["fullSrc"] if mode == "full" else photo["thumbSrc"]
+    src_rel = photo["fullSrc"] if mode in ("cover", "full") else photo["thumbSrc"]
     attrs = [
         f'class="{cls}"' if cls else '',
         f'src="{prefix}{src_rel}"',
@@ -151,20 +175,6 @@ def placeholder_html(slug):
             f'<span class="placeholder-slug">{esc(slug)}</span></div>')
 
 
-def year_text(s):
-    if s["year"] == 0:
-        return "年份未记录"
-    return s["yearRange"] or str(s["year"])
-
-
-def root_of(rel):
-    return ".." if "/" in rel else "."
-
-
-def asset(prefix, path):
-    return f'{prefix}/{path}'
-
-
 def fixed_head(rel, title, description, og_title, og_desc, og_type, ld_obj):
     root = root_of(rel)
     css_href = "./css/main.css" if root == "." else "../css/main.css"
@@ -172,7 +182,7 @@ def fixed_head(rel, title, description, og_title, og_desc, og_type, ld_obj):
     og_image = f"{BASE}/assets/og/og-default.jpg"
     ld = json.dumps(ld_obj, ensure_ascii=False, indent=2)
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-root="{root}">
+<html lang="zh-CN" data-palette="0" data-root="{root}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -188,42 +198,72 @@ def fixed_head(rel, title, description, og_title, og_desc, og_type, ld_obj):
 <script type="application/ld+json">
 {ld}
 </script>
+<script>{PALETTE_BOOT}</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="{css_href}">
 </head>
 """
 
 
-def chrome(root, page, current_nav):
+def chrome(root, page, current_series_slug=None):
+    """顶栏仅 Photographs（7 系列子菜单）+ About Me + 44×44 配色圆点按钮。"""
     href = "./" if root == "." else "../"
-    current = f' aria-current="page"' if current_nav else ""
+    works_href = "#works" if page == "home" else f"{href}index.html"
+    sub_items = []
+    for slug, pres in PRESENTATION.items():
+        num = pad2(list(PRESENTATION).index(slug) + 1)
+        cls = " is-active" if current_series_slug == slug else ""
+        cur = ' aria-current="location"' if current_series_slug == slug else ""
+        sub_items.append(
+            f'          <a href="{href}index.html#cat-{slug}" data-slug="{slug}"{cls}{cur}>'
+            f'<span>{esc(SERIES_TITLE[slug])}</span><span class="sub-num">{num}</span></a>')
+    sub = "\n".join(sub_items)
+    works_cur = ' class="is-active" aria-current="page"' if page not in ("about", "404") else ""
+    about_cur = ' class="is-active" aria-current="page"' if page == "about" else ""
     return f"""<a class="skip-link" href="#main">跳到主要内容</a>
-
-<header class="site-header" id="top">
-  <div class="header-inner">
-    <a class="site-brand" href="{href}index.html">
-      <span class="brand-cn">{SITE_NAME}</span>
-      <span class="brand-en">{SITE_EN}</span>
-    </a>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="菜单"></button>
-    <nav class="site-nav" id="site-nav" aria-label="主导航">
-      <a href="{href}index.html#series" data-nav="works"{' aria-current="page"' if current_nav == "works" else ""}>作品</a>
-      <a href="{href}about.html" data-nav="about"{' aria-current="page"' if current_nav == "about" else ""}>关于</a>
-      <a href="{href}contact.html" data-nav="contact"{' aria-current="page"' if current_nav == "contact" else ""}>联系</a>
-    </nav>
+<div class="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <span class="preloader-name">{SITE_NAME}</span>
+    <span class="preloader-en">{SITE_EN} — PHOTOGRAPHY</span>
+    <span class="preloader-bar"><i></i></span>
   </div>
+</div>
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<p class="sr-only" id="palette-live" aria-live="polite"></p>
+<p class="sr-only" id="copy-status" aria-live="polite"></p>
+
+<header class="site-head" id="site-head">
+  <a class="brand" href="{href}index.html">{SITE_NAME}<span>{SITE_EN}</span></a>
+  <nav class="site-nav" aria-label="主导航">
+    <span class="nav-item" id="nav-photographs">
+      <a href="{works_href}" id="nav-photographs-link" data-nav="works" aria-expanded="false"{works_cur}>Photographs</a>
+      <span class="nav-sub" id="nav-sub" data-prerendered="true">
+{sub}
+      </span>
+    </span>
+    <a href="{href}about.html" data-nav="about"{about_cur}>About Me</a>
+    <button class="nav-palette" id="palette-btn" type="button" aria-label="随机切换配色" title="随机切换配色（空格键）">
+      <span class="nav-palette-circle">{PALETTE_ICON}</span>
+    </button>
+  </nav>
 </header>
 """
 
 
 def footer(root):
     href = "./" if root == "." else "../"
-    return f"""<footer class="site-footer">
-  <div class="footer-inner">
-    <p class="footer-meta"><span id="footer-copyright">© 2026 {SITE_NAME}</span> ｜ 站内照片未经书面许可不得转载</p>
-    <div class="footer-links">
-      <a class="text-link" href="{href}contact.html">联系合作</a>
-      <a class="text-link" href="{href}about.html">关于</a>
+    return f"""<footer class="site-foot">
+  <div class="container">
+    <p class="foot-kicker section-label">HAVE A STORY TO TELL? · 合作与授权</p>
+    <h2 class="foot-title" data-split>聊聊合作</h2>
+    <div class="foot-email-row">
+      <a class="foot-mail" href="{MAILTO}">{EMAIL}</a>
+      <button class="copy-email" type="button">复制邮箱</button>
+    </div>
+    <div class="foot-meta">
+      <span>© 2026 {SITE_NAME} · All Rights Reserved</span>
+      <a href="{href}about.html">About Me</a>
+      <a href="#top">回到顶部 ↑</a>
     </div>
   </div>
 </footer>
@@ -233,6 +273,7 @@ def footer(root):
 <script src="{href}js/data.js"></script>
 <script src="{href}js/lightbox.js"></script>
 <script src="{href}js/render.js"></script>
+<script src="{href}js/effects.js"></script>
 <script src="{href}js/nav.js"></script>
 </body>
 </html>
@@ -245,60 +286,57 @@ def write(rel, content):
     p.write_text(content, encoding="utf-8")
 
 
-def gates_html(series, photos_by_series):
-    total = len(series)
-    parts = []
-    for i, s in enumerate(series):
-        pres = PRESENTATION[s["slug"]]
-        group = photos_by_series.get(s["id"], [])
-        cover = next((p for p in group if p["id"] == s["coverPhotoId"]), None)
-        subtitle = pres["subtitle"] or s["subtitle"]
-        ytext = year_text(s)
-        if cover and cover["thumbSrc"]:
-            visual = img_tag(cover, "./", "cover", eager=(i == 0),
-                             cls="gate-cover-img first-cover" if i == 0 else "gate-cover-img")
-        else:
-            visual = placeholder_html(cover["slug"] if cover else s["slug"]) + \
-                f'<p class="placeholder-series-title" aria-hidden="true">{esc(s["title"])}</p>'
-        parts.append(
-            f'    <a class="series-gate" id="gate-{pad2(s["order"])}" href="./series/{s["slug"]}.html" '
-            f'aria-label="{esc(s["title"])}，进入系列 {pad2(s["order"])}">\n'
-            f'      <div class="gate-visual">{visual}</div>\n'
-            f'      <div class="gate-text">\n'
-            f'        <p class="counter">{pad2(s["order"])} / {pad2(total)}</p>\n'
-            f'        <h2 class="gate-title">{esc(s["title"])}</h2>\n'
-            f'        <p class="gate-subtitle">{esc(subtitle)}</p>\n'
-            f'        <p class="eyebrow">{esc(pres["en"])}</p>\n'
-            f'        <p class="gate-meta">{esc(ytext)} · {len(group)} 张</p>\n'
-            f'        <span class="gate-cta">进入 {pad2(s["order"])} {esc(s["title"])} '
-            f'<span class="gate-cta-arrow" aria-hidden="true">→</span></span>\n'
-            f'      </div>\n'
-            f'    </a>')
-    return "\n".join(parts)
+SERIES_TITLE = {s["slug"]: s["title"] for s in json.loads((ROOT / "data" / "series.json").read_text(encoding="utf-8"))}
 
 
-def index_rows_html(series, photos_by_series):
-    head = '<div class="index-head">' + "".join(
-        f'<span class="index-cell">{label}</span>' for label in ["编号", "系列", "年份", "作品数", "地点概览"]
-    ) + '</div>'
-    rows = []
-    for s in sorted(series, key=lambda x: (-x["year"], x["order"])):
-        pres = PRESENTATION[s["slug"]]
-        loc = pres["location_overview"]
-        ytext = year_text(s)
-        rows.append(
-            f'<a class="index-row" href="./series/{s["slug"]}.html">'
-            f'<span class="index-cell index-cell--num">{pad2(s["order"])}</span>'
-            f'<span class="index-cell index-cell--series"><span class="index-series-name">{esc(s["title"])}</span>'
-            f'<span class="index-series-meta">{esc(loc)} · {esc(ytext)}</span></span>'
-            f'<span class="index-cell index-cell--year">{esc(ytext)}</span>'
-            f'<span class="index-cell index-cell--count">{len(photos_by_series[s["id"]])} 张</span>'
-            f'<span class="index-cell index-cell--location">{esc(loc)}</span></a>')
-    return head + "\n        " + "\n        ".join(rows)
+def cover_html(cover, prefix, parallax, eager=False, is_h1=False, slug="", num="", desc=""):
+    """展示性全屏分类封面：cover + scrim + 巨型描边编号 + 压字 + 竖排英文。"""
+    en = PRESENTATION[slug]["en"]
+    if cover and cover["fullSrc"]:
+        media = (f'<div class="cat-cover-media" data-parallax="{parallax}">'
+                 f'{img_tag(cover, prefix, "cover", eager=eager, cls="img")}</div>')
+    else:
+        media = f'<div class="cat-cover-media">{placeholder_html(cover["slug"] if cover else slug)}</div>'
+    title_tag = "h1" if is_h1 else "h2"
+    link = (f'<a class="cat-link" href="{prefix}series/{slug}.html">'
+            f'查看该系列全部 {len(PHOTOS_BY_SERIES[SERIES_ID_BY_SLUG[slug]])} 张 →</a>') if not is_h1 else ""
+    return f"""    <div class="cat-cover" data-slug="{slug}">
+      {media}
+      <div class="cat-scrim"></div>
+      <span class="cat-num" aria-hidden="true">{num}</span>
+      <div class="cat-content">
+        <{title_tag} class="cat-title" data-split>{esc(SERIES_TITLE[slug])}</{title_tag}>
+        <p class="cat-en">{esc(en)}</p>
+        <p class="cat-desc">{esc(desc)}</p>
+        {link}
+      </div>
+      <span class="cat-side" aria-hidden="true">{esc(en)}</span>
+    </div>"""
+
+
+def g_item_html(p, idx, total, prefix, detail_prefix, first_eager=False):
+    """12 栏错落网格条目：自然比例不裁切 + 图下右侧三项 EXIF（98 张显示，5 张不显示）。"""
+    counter = f"{pad2(idx + 1)} / {pad2(total)}"
+    if p["thumbSrc"]:
+        trigger = (f'<button type="button" class="g-trigger photo-trigger" data-photo-id="{p["id"]}" '
+                   f'aria-label="查看大图：{esc(p["title"])}，{counter}">'
+                   f'{img_tag(p, prefix, "grid", eager=first_eager)}</button>')
+    else:
+        trigger = placeholder_html(p["slug"])
+    triplet = exif_triplet(p)
+    meta_line = f'<span class="g-meta">{esc(triplet)}</span>' if triplet else ""
+    return (
+        f'<figure class="g-item reveal">{trigger}'
+        f'<figcaption class="g-caption">'
+        f'<span class="g-index">{counter}</span>'
+        f'<span class="g-title">{esc(p["title"])}</span>'
+        f'<a class="g-detail" href="{detail_prefix}{p["slug"]}.html">查看这张的拍摄参数</a>'
+        f'</figcaption>{meta_line}</figure>')
 
 
 def build_home(series, photos, photos_by_series):
     rel = "index.html"
+    hero_cover = next(p for p in photos_by_series[series[0]["id"]] if p["id"] == series[0]["coverPhotoId"])
     ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -309,40 +347,55 @@ def build_home(series, photos, photos_by_series):
              "name": SITE_NAME, "url": f"{BASE}/index.html"},
         ],
     }
-    body = f"""<body data-page="home">
-{chrome(".", rel, "works")}
+    categories = []
+    for s in series:
+        slug = s["slug"]
+        pres = PRESENTATION[slug]
+        group = photos_by_series[s["id"]]
+        cover = next((p for p in group if p["id"] == s["coverPhotoId"]), None)
+        preview = group[:6]
+        items = "\n      ".join(
+            g_item_html(p, i, len(group), "./", "./photo/", first_eager=False)
+            for i, p in enumerate(preview))
+        categories.append(
+            f'  <section class="category" id="cat-{slug}">\n'
+            f'{cover_html(cover, "./", "0.18", eager=False, slug=slug, num=pad2(s["order"]), desc=pres["lead"])}\n'
+            f'    <div class="gallery container" data-prerendered="true" data-series-id="{s["id"]}">\n'
+            f'      {items}\n'
+            f'    </div>\n'
+            f'    <div class="gallery-more"><a class="text-link" href="./series/{slug}.html">'
+            f'进入 {esc(s["title"])} · 全部 {len(group)} 张 →</a></div>\n'
+            f'  </section>')
+    body = f"""<body data-page="home" id="top">
+{chrome(".", "home")}
 <main class="site-main" id="main">
   <section class="hero" aria-labelledby="page-title">
-    <div class="container hero-inner">
-      <p class="eyebrow">{SITE_EN}</p>
-      <h1 id="page-title">按七个系列阅读个人摄影作品集</h1>
-      <p class="hero-lead">七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。</p>
-      <div class="hero-actions">
-        <button class="btn btn--primary" id="browse-series" type="button">浏览七个系列</button>
-        <a class="text-link" href="./about.html">查看拍摄理念</a>
-      </div>
-      <p class="hero-scroll-hint">向下，01 / 07</p>
+    <div class="hero-media" data-parallax="0.26">
+      {img_tag(hero_cover, "./", "cover", eager=True, cls="img")}
     </div>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <p class="hero-kicker">{SITE_EN} · PHOTOGRAPHY</p>
+      <h1 class="hero-title" id="page-title" data-split>按七个系列阅读个人摄影作品集</h1>
+      <p class="hero-sub">七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。</p>
+    </div>
+    <span class="hero-side" aria-hidden="true">WANDER · SHOOT · SHARE</span>
+    <div class="hero-scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
   </section>
 
-  <section class="series-gates" id="series-gates" aria-label="系列门" data-prerendered="true">
-{gates_html(series, photos_by_series)}
+  <section class="intro" aria-label="引言">
+    <div class="container"><p class="intro-text" data-split>按地点与年份归档，不替照片补写情绪。拍摄日期与六项参数由 JPEG 自动提取。</p></div>
   </section>
 
-  <section class="index-section" id="series" aria-labelledby="index-title">
+  <section class="works" id="works" aria-labelledby="works-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id="index-title">全部作品索引</h2>
-        <p class="eyebrow">INDEX</p>
+      <div class="works-head">
+        <p class="section-label">SELECTED WORKS · 作品</p>
+        <h2 class="works-title" id="works-title" data-split>作品 Works</h2>
       </div>
-      <div class="index-table" id="series-index" data-prerendered="true">
-        {index_rows_html(series, photos_by_series)}
-      </div>
-      <p class="index-note">共 103 张。年份按各张照片 EXIF 拍摄日期汇总（2024–2026），不逐组预设。</p>
-      <div class="index-cta">
-        <p class="prose">有画册、刊物或品牌用图需求，可以写信。</p>
-        <a class="btn btn--primary" href="./contact.html">写一封邮件</a>
-      </div>
+    </div>
+    <div id="gallery-root" data-prerendered="true">
+{chr(10).join(categories)}
     </div>
   </section>
 </main>
@@ -354,43 +407,15 @@ def build_home(series, photos, photos_by_series):
         "website", ld) + body)
 
 
-def series_grid_html(photos):
-    """与 js/render.js 系列页卡片 DOM 一致的静态预渲染（避免冷加载 CLS）。"""
-    if not photos:
-        return ('<p class="empty-state">这一组还没有照片</p>\n      '
-                '<a class="text-link" href="../index.html">返回首页</a>')
-    parts = []
-    for i, p in enumerate(photos):
-        counter = f"{pad2(i + 1)} / {pad2(len(photos))}"
-        if p["thumbSrc"]:
-            frame = (f'<button type="button" class="photo-trigger" data-photo-id="{p["id"]}" '
-                     f'aria-label="查看大图：{esc(p["title"])}，{counter}">'
-                     f'{img_tag(p, "../", "grid", eager=(i == 0))}</button>')
-        else:
-            frame = placeholder_html(p["slug"])
-        ymeta = "未记录" if p["year"] == 0 else str(p["year"])
-        parts.append(
-            f'<figure class="photo-card"><div class="photo-frame">{frame}</div>'
-            f'<figcaption class="photo-caption">'
-            f'<p class="caption-index">{counter}</p>'
-            f'<p class="caption-title">{esc(p["title"])}</p>'
-            f'<p class="caption-meta">{esc(p["location"])} / {ymeta}</p>'
-            f'<a class="caption-link" href="../photo/{p["slug"]}.html">查看这张的拍摄参数</a>'
-            f'</figcaption></figure>')
-    return "\n      ".join(parts)
-
-
 def series_switcher_html(series, s):
     prev_s = next((x for x in series if x["order"] == s["order"] - 1), None)
     next_s = next((x for x in series if x["order"] == s["order"] + 1), None)
     left = (f'<div class="switch-cell switch-cell--prev"><a class="text-link" href="../series/{prev_s["slug"]}.html">'
-            f'← 上一组：{esc(prev_s["title"])} </a></div>') if prev_s else \
-        '<div class="switch-cell switch-cell--prev"></div>'
+            f'← 上一组：{esc(prev_s["title"])}</a></div>') if prev_s else '<div class="switch-cell switch-cell--prev"></div>'
     center = ('<div class="switch-cell switch-cell--center">'
-              '<a class="text-link text-link--muted" href="../index.html#series">回到全部系列</a></div>')
+              '<a class="text-link text-link--muted" href="../index.html#works">回到全部作品</a></div>')
     right = (f'<div class="switch-cell switch-cell--next"><a class="text-link" href="../series/{next_s["slug"]}.html">'
-             f'下一组：{esc(next_s["title"])} →</a></div>') if next_s else \
-        '<div class="switch-cell switch-cell--next"></div>'
+             f'下一组：{esc(next_s["title"])} →</a></div>') if next_s else '<div class="switch-cell switch-cell--next"></div>'
     return f"{left}\n      {center}\n      {right}"
 
 
@@ -400,7 +425,7 @@ def build_series_pages(series, photos_by_series):
         rel = f"series/{slug}.html"
         pres = PRESENTATION[slug]
         group = photos_by_series[s["id"]]
-        count = len(group)
+        cover = next((p for p in group if p["id"] == s["coverPhotoId"]), None)
         ld = {
             "@context": "https://schema.org", "@type": "BreadcrumbList",
             "itemListElement": [
@@ -408,8 +433,11 @@ def build_series_pages(series, photos_by_series):
                 {"@type": "ListItem", "position": 2, "name": s["title"], "item": f"{BASE}/{rel}"},
             ],
         }
-        body = f"""<body data-page="series" data-slug="{slug}">
-{chrome("..", rel, "works")}
+        items = "\n      ".join(
+            g_item_html(p, i, len(group), "../", "../photo/", first_eager=(i == 0))
+            for i, p in enumerate(group))
+        body = f"""<body data-page="series" data-slug="{slug}" id="top">
+{chrome("..", "series", slug)}
 <main class="site-main" id="main">
   <div class="container">
     <nav class="breadcrumb" aria-label="面包屑">
@@ -417,23 +445,15 @@ def build_series_pages(series, photos_by_series):
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span id="crumb-current" aria-current="page">{esc(s["title"])}</span>
     </nav>
-
-    <header class="series-header">
-      <p class="counter" id="series-counter">{pad2(s["order"])} / {pad2(len(series))}</p>
-      <h1>{esc(pres["h1"])}</h1>
-      <p class="eyebrow" id="series-eyebrow">{esc(pres["en"])}</p>
-      <p class="series-desc" id="series-desc">{esc(pres["lead"])}</p>
-      <p class="series-archive-note">{ARCHIVE_NOTE}</p>
-      <p class="series-count" id="series-count">{count} 张</p>
-    </header>
-
-    <div class="photo-grid" id="photo-grid" data-prerendered="true">
-      {series_grid_html(group)}
+  </div>
+{cover_html(cover, "../", "0.18", eager=True, is_h1=True, slug=slug, num=pad2(s["order"]), desc=pres["lead"])}
+  <div class="container">
+    <div class="gallery" id="photo-grid" data-prerendered="true">
+      {items}
     </div>
-
-    <nav class="series-switcher" id="series-switcher" aria-label="系列切换" data-prerendered="true">
+    <div class="series-switcher" id="series-switcher" aria-label="系列切换" data-prerendered="true">
       {series_switcher_html(series, s)}
-    </nav>
+    </div>
   </div>
 </main>
 
@@ -452,12 +472,12 @@ def build_photo_pages(series, photos, photos_by_series, series_by_id):
         prev_p = group[idx - 1] if idx > 0 else None
         next_p = group[idx + 1] if idx < len(group) - 1 else None
         title = p["title"]
-        word = s["title"]
         page_title = f"{title} 拍摄参数｜EXIF"
         description = (f"{title} 拍摄参数与拍摄日期由 JPEG 自动提取，列出机身、镜头、焦段、光圈、快门、ISO 六项，"
                        "缺失显示「未记录」，便于与同组照片对照阅读。")
         y = "未记录" if p["year"] == 0 else str(p["year"])
         meta_line = f'{p["location"]} / {y} · {p["date"]}'
+        triplet = exif_triplet(p)
 
         crumbs = [
             {"@type": "ListItem", "position": 1, "name": "全部系列", "item": f"{BASE}/index.html"},
@@ -479,15 +499,9 @@ def build_photo_pages(series, photos, photos_by_series, series_by_id):
         ]}
 
         if p["fullSrc"] and p["srcset"]:
-            srcset = ", ".join(f'../{c["src"]} {c["width"]}w' for c in sorted(p["srcset"], key=lambda x: x["width"]))
-            stage = (f'      <img class="detail-image" src="../{p["fullSrc"]}" srcset="{esc(srcset)}" '
-                     f'sizes="100vw" width="{p["width"]}" height="{p["height"]}" '
-                     f'alt="{esc(p["alt"])}" loading="eager" fetchpriority="high">')
+            stage = img_tag(p, "../", "full", eager=True, cls="detail-image")
         else:
-            stage = (f'      <div class="photo-placeholder" role="img" aria-label="照片待补充">\n'
-                     f'        <span class="placeholder-tag">NO IMAGE</span>\n'
-                     f'        <span class="placeholder-slug">{esc(p["slug"])}</span>\n'
-                     f'      </div>')
+            stage = placeholder_html(p["slug"])
 
         exif_rows = [
             ("camera", "相机", "CAMERA", p["camera"]),
@@ -504,20 +518,19 @@ def build_photo_pages(series, photos, photos_by_series, series_by_id):
             f'<dd class="exif-dd" data-exif="{key}">{esc(val)}</dd></div>'
             for key, cn, en, val in exif_rows
         )
-        if caption := p["caption"]:
+        cap_block = ""
+        if p["caption"]:
             cap_block = '\n      <div class="photo-caption-block" id="photo-caption">\n' + "\n".join(
-                f'        <p class="prose">{esc(para.strip())}</p>' for para in caption.split("\n\n") if para.strip()
+                f'        <p class="prose">{esc(para.strip())}</p>' for para in p["caption"].split("\n\n") if para.strip()
             ) + '\n      </div>\n'
-        else:
-            cap_block = ""
-
+        triplet_html = f'<span class="g-meta">{esc(triplet)}</span>' if triplet else ''
         prev_html = (f'        <div class="photo-nav-cell"><a class="text-link" href="./{prev_p["slug"]}.html">'
                      f'← 上一张：{esc(prev_p["title"])}</a></div>') if prev_p else '        <div class="photo-nav-cell"></div>'
         next_html = (f'        <div class="photo-nav-cell photo-nav-cell--next"><a class="text-link" href="./{next_p["slug"]}.html">'
                      f'下一张：{esc(next_p["title"])} →</a></div>') if next_p else '        <div class="photo-nav-cell photo-nav-cell--next"></div>'
 
-        body = f"""<body data-page="photo" data-slug="{slug}">
-{chrome("..", rel, "works")}
+        body = f"""<body data-page="photo" data-slug="{slug}" id="top">
+{chrome("..", "photo", s["slug"])}
 <main class="site-main" id="main">
   <div class="container">
     <nav class="breadcrumb" aria-label="面包屑">
@@ -527,35 +540,34 @@ def build_photo_pages(series, photos, photos_by_series, series_by_id):
       <span class="crumb-sep" aria-hidden="true">/</span>
       <span aria-current="page">{esc(title)}</span>
     </nav>
+  </div>
+  <div class="photo-stage" id="photo-stage" data-prerendered="true">
+    {stage}
+    <div class="detail-meta-line">{triplet_html}</div>
+  </div>
+  <article class="photo-detail">
+    <p class="counter" id="photo-counter">{pad2(idx + 1)} / {pad2(len(group))}</p>
+    <h1>{esc(title)}</h1>
+    <p class="photo-meta" id="photo-meta">{esc(meta_line)}</p>
+{cap_block}
+    <dl class="exif-dl" id="photo-exif">
+{dl}
+    </dl>
 
-    <div class="photo-stage" id="photo-stage" data-prerendered="true">
-{stage}
+    <div class="license-bar">
+      <div>
+        <p class="license-title" id="license-value">版权许可：{esc(p["license"])}</p>
+        <p class="license-note">未经书面许可不得转载或商用。</p>
+      </div>
+      <a class="license-mail" href="{MAILTO}">邮件咨询授权 →</a>
     </div>
 
-    <article class="photo-detail">
-      <p class="counter" id="photo-counter">{pad2(idx + 1)} / {pad2(len(group))}</p>
-      <h1>{esc(title)}</h1>
-      <p class="photo-meta" id="photo-meta">{esc(meta_line)}</p>
-{cap_block}
-      <dl class="exif-dl" id="photo-exif">
-{dl}
-      </dl>
-
-      <div class="license-bar">
-        <div>
-          <p class="license-title" id="license-value">版权许可：{esc(p["license"])}</p>
-          <p class="license-note">未经书面许可不得转载或商用。</p>
-        </div>
-        <a class="btn btn--primary" href="../contact.html">联系合作</a>
-      </div>
-
-      <nav class="photo-nav" id="photo-nav" aria-label="照片切换">
+    <nav class="photo-nav" id="photo-nav" aria-label="照片切换" data-prerendered="true">
 {prev_html}
-        <div class="photo-nav-cell photo-nav-cell--center"><a class="text-link text-link--muted" href="../series/{s["slug"]}.html">回到{esc(s["title"])}</a></div>
+      <div class="photo-nav-cell photo-nav-cell--center"><a class="text-link text-link--muted" href="../series/{s["slug"]}.html">回到{esc(s["title"])}</a></div>
 {next_html}
-      </nav>
-    </article>
-  </div>
+    </nav>
+  </article>
 </main>
 
 {footer("..")}"""
@@ -566,92 +578,50 @@ def build_about():
     rel = "about.html"
     ld = {"@context": "https://schema.org", "@type": "WebPage",
           "name": "关于｜摄影师介绍与拍摄理念", "url": f"{BASE}/{rel}",
-          "description": "摄影师介绍：了解常用器材、归档方式与作品授权原则，以及拍摄日期与参数来自 JPEG 原始 EXIF 的处理口径。",
+          "description": "摄影师介绍：了解作品归档方式与作品授权原则，以及拍摄日期与参数来自 JPEG 原始 EXIF 的处理口径。",
           "inLanguage": "zh-CN"}
-    body = f"""<body data-page="about">
-{chrome(".", rel, "about")}
+    body = f"""<body data-page="about" id="top">
+{chrome(".", "about")}
 <main class="site-main" id="main">
-  <div class="container about-inner">
-    <p class="eyebrow">ABOUT</p>
-    <h1>关于摄影师与拍摄理念</h1>
-
-    <section class="about-section" aria-labelledby="about-intro">
-      <p class="eyebrow">PROFILE</p>
-      <h2 id="about-intro">摄影师简介</h2>
-      <p class="prose">惊蛰，个人摄影作品集的署名。镜头覆盖桂林、西藏、青海、贵州、厦门等地的风景，以及日出日落与年度精选。合作与图片授权请通过联系页发邮件。</p>
-    </section>
-
-    <section class="about-section" aria-labelledby="about-approach">
-      <p class="eyebrow">APPROACH</p>
-      <h2 id="about-approach">拍摄理念</h2>
-      <p class="prose">按地点与年份归档，不替照片补写情绪。画面保持原有影调与层次，后期以低饱和、自然过渡为主，不做元素合成。拍摄日期与参数来自文件本身，读得到什么就写什么。</p>
-    </section>
-
-    <section class="about-section" aria-labelledby="about-gear">
-      <p class="eyebrow">GEAR &amp; METHOD</p>
-      <h2 id="about-gear">器材与工作方式</h2>
-      <p class="prose">照片由 JPEG 导出，保留原始画幅，不裁切、不加水印；拍摄日期与机身、镜头、焦段、光圈、快门、ISO 从 EXIF 读取，缺失项显示「未记录」。不读取 GPS，不推测拍摄地点。</p>
-    </section>
-
-    <div class="about-cta">
-      <a class="text-link" href="./index.html#series">看七个系列</a>
-      <a class="text-link" href="./contact.html">聊聊用图与约拍</a>
+  <section class="about-hero">
+    <div class="about-hero-inner">
+      <p class="section-label">ABOUT ME · 关于我</p>
+      <h1 class="about-title" data-split>{SITE_NAME}</h1>
+      <p class="about-role">惊蛰，个人摄影作品集的署名。镜头覆盖桂林、西藏、青海、贵州、厦门等地的风景，以及日出日落与年度精选。合作与图片授权请通过下方邮箱发邮件。</p>
+      <p class="about-location">2024–2026 · 七个系列共 103 张照片</p>
     </div>
-  </div>
+    <span class="hero-side" aria-hidden="true">KEEP WALKING · KEEP SHOOTING</span>
+  </section>
+
+  <section class="about-body">
+    <div class="container about-body-grid">
+      <div><p class="section-label">01 — STORY</p></div>
+      <div class="about-copy">
+        <p>照片按桂林、西藏、青海、贵州、厦门与日出日落、年度精选七组归档，共 103 张，拍摄年份跨度 2024–2026。所有拍摄日期与六项参数均从 JPEG 原始 EXIF 自动读取，不补写、不推测。</p>
+        <p>画面保持原有影调与层次，后期以低饱和、自然过渡为主，不做元素合成。拍摄日期与参数来自文件本身，读得到什么就写什么。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-quote">
+    <div class="container"><blockquote data-split>“按地点与年份归档，不替照片补写情绪。”</blockquote></div>
+  </section>
+
+  <section class="about-contact">
+    <div class="container">
+      <p class="section-label">02 — CONTACT · 联系我</p>
+      <div class="contact-email-row">
+        <a class="foot-mail" href="{MAILTO}">{EMAIL}</a>
+        <button class="copy-email" type="button">复制邮箱</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 {footer(".")}"""
     write(rel, fixed_head(rel, "关于｜摄影师介绍与拍摄理念",
-        "摄影师介绍：了解常用器材、归档方式与作品授权原则，以及拍摄日期与参数来自 JPEG 原始 EXIF 的处理口径。适合在约拍或购图前判断合作方式是否契合。",
+        "摄影师介绍：了解作品归档方式与授权原则，以及拍摄日期与参数来自 JPEG 原始 EXIF 的处理口径。适合在约拍或购图前判断合作方式是否契合。",
         "关于｜摄影师介绍与拍摄理念", "器材、归档方式与作品授权原则。", "website", ld) + body)
-
-
-def build_contact():
-    rel = "contact.html"
-    ld = {"@context": "https://schema.org", "@type": "ContactPage",
-          "name": "写信聊聊合作", "url": f"{BASE}/{rel}",
-          "description": "摄影作品合作联系：画册、刊物、品牌页面用图与地点约拍，均可发邮件咨询。",
-          "inLanguage": "zh-CN"}
-    body = f"""<body data-page="contact">
-{chrome(".", rel, "contact")}
-<main class="site-main" id="main">
-  <div class="container contact-inner">
-    <p class="eyebrow">CONTACT</p>
-    <h1>写信聊聊合作</h1>
-
-    <section class="contact-section" aria-labelledby="contact-inquiries">
-      <p class="eyebrow">INQUIRIES</p>
-      <h2 id="contact-inquiries">合作与授权</h2>
-      <p class="prose">作品可用于画册、刊物、品牌页面与展览。来信请写明用途、使用媒介、预计时间与需要的画面方向，我会按具体需求回复授权范围与文件规格。</p>
-    </section>
-
-    <section class="contact-section" aria-labelledby="contact-email">
-      <p class="eyebrow">EMAIL</p>
-      <h2 id="contact-email">发邮件</h2>
-      <div class="contact-email-slot" id="contact-email-slot">
-        <p class="empty-note">邮箱未填写</p>
-      </div>
-      <p class="sr-only" id="copy-status" aria-live="polite"></p>
-    </section>
-
-    <section class="contact-section" id="social-section" aria-labelledby="contact-social" hidden>
-      <p class="eyebrow">ELSEWHERE</p>
-      <h2 id="contact-social">其他页面</h2>
-      <div id="social-list"></div>
-    </section>
-
-    <div class="contact-end">
-      <p class="note">站内照片版权归惊蛰所有，许可方式为 All Rights Reserved，未经许可不得转载或商用。</p>
-      <a class="text-link" href="./index.html">回到首页</a>
-      <a class="text-link" href="./index.html#series">看七个系列</a>
-    </div>
-  </div>
-</main>
-
-{footer(".")}"""
-    write(rel, fixed_head(rel, "摄影作品合作联系｜作品授权咨询",
-        "摄影作品合作联系：画册、刊物、品牌页面用图与地点约拍，均可发邮件咨询。来信写明用途、使用媒介与时间，便于核对授权范围与文件规格。",
-        "写信聊聊合作｜摄影作品合作联系", "画册、刊物、品牌用图与约拍，发邮件写明用途与时间。", "website", ld) + body)
 
 
 def build_404():
@@ -660,18 +630,18 @@ def build_404():
           "name": f"页面未找到｜{SITE_NAME}", "url": f"{BASE}/{rel}",
           "description": "所访问的页面未找到。可返回首页或按系列浏览全部摄影作品。",
           "inLanguage": "zh-CN"}
-    body = f"""<body data-page="404">
-{chrome(".", rel, "")}
+    body = f"""<body data-page="404" id="top">
+{chrome(".", "404")}
 <main class="site-main" id="main">
-  <div class="container not-found">
-    <p class="not-found-code">404</p>
+  <section class="not-found">
+    <span class="not-found-code" aria-hidden="true">404</span>
     <h1>页面未找到</h1>
     <p class="not-found-note">链接可能已变更，或照片尚未发布。</p>
     <div class="not-found-actions">
       <a class="text-link" href="./index.html">返回首页</a>
-      <a class="text-link" href="./index.html#series">浏览系列</a>
+      <a class="text-link" href="./index.html#works">浏览系列</a>
     </div>
-  </div>
+  </section>
 </main>
 
 {footer(".")}"""
@@ -681,7 +651,6 @@ def build_404():
 
 
 def build_sitemap(series, photos):
-    # site-spec.md §2 / §4：sitemap.xml 恰列 110 个作品内容页（7 系列 + 103 照片），不含 404 与其他静态页
     urls = [f"series/{s['slug']}.html" for s in series] + \
            [f"photo/{p['slug']}.html" for p in photos]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -723,87 +692,12 @@ def patch_render(photos):
         }, ensure_ascii=False))
     new_map = "var PRESENTATION = {\n" + ",\n".join(entries) + "\n  };"
     text = re.sub(r"var PRESENTATION = \{[\s\S]*?\n  \};", new_map, text, count=1)
-    # 展示内容以 content-plan.md 与 JSON 外键为准：门副题/CTA/年份空态、索引列序、详情年份空态
-    text = text.replace("if (s.subtitle) text.appendChild(el('p', 'gate-subtitle', s.subtitle));",
-                        "var gateSubtitle = (PRESENTATION[s.slug] || {}).subtitle || s.subtitle;\n"
-                        "      if (gateSubtitle) text.appendChild(el('p', 'gate-subtitle', gateSubtitle));")
-    text = text.replace("cta.appendChild(document.createTextNode('进入系列 ' + pad2(s.order) + ' '));",
-                        "cta.appendChild(document.createTextNode('进入 ' + pad2(s.order) + ' ' + s.title + ' '));")
-    text = text.replace("var yearText = s.yearRange || String(s.year);",
-                        "var yearText = s.year === 0 ? '年份未记录' : (s.yearRange || String(s.year));")
-    text = text.replace("['编号', '系列', '地点', '年份', '张数']",
-                        "['编号', '系列', '年份', '作品数', '地点概览']")
-    text = text.replace("row.appendChild(el('span', 'index-cell index-cell--location', location));\n"
-                        "      row.appendChild(el('span', 'index-cell index-cell--year', yearText));\n"
-                        "      row.appendChild(el('span', 'index-cell index-cell--count', data.getPhotoCount(s.id) + ' 张'));",
-                        "row.appendChild(el('span', 'index-cell index-cell--year', yearText));\n"
-                        "      row.appendChild(el('span', 'index-cell index-cell--count', data.getPhotoCount(s.id) + ' 张'));\n"
-                        "      row.appendChild(el('span', 'index-cell index-cell--location', location));")
-    text = text.replace("    var desc = document.getElementById('series-desc');\n"
-                        "    if (desc) desc.textContent = s.description;\n", "")
-    text = text.replace("cap.appendChild(el('p', 'caption-meta', photo.location + ' / ' + photo.year));",
-                        "cap.appendChild(el('p', 'caption-meta', photo.location + ' / ' + (photo.year === 0 ? '未记录' : String(photo.year))));")
-    text = text.replace("if (meta) meta.textContent = photo.location + ' / ' + photo.year + ' · ' + photo.date;",
-                        "if (meta) meta.textContent = photo.location + ' / ' + (photo.year === 0 ? '未记录' : String(photo.year)) + ' · ' + photo.date;")
     path.write_text(text, encoding="utf-8")
-
-
-def patch_css():
-    """导航触控目标 44×44、索引表新列序与辅助说明样式。"""
-    path = ROOT / "css" / "main.css"
-    text = path.read_text(encoding="utf-8")
-    text = text.replace(
-        """.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;""",
-        """.site-nav a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px 8px;""")
-    text = text.replace("grid-template-columns: 8% 34% 28% 18% 12%;",
-                        "grid-template-columns: 8% 34% 18% 12% 28%;")
-    text = text.replace("grid-template-columns: 14% 1fr 72px;",
-                        "grid-template-columns: 14% 1fr 72px;")
-    extra = """
-.index-note {
-  max-width: var(--index-max);
-  margin: var(--space-4) auto 0;
-  font-size: var(--text-note);
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-}
-.series-archive-note {
-  max-width: var(--prose-max);
-  font-size: var(--text-note);
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  margin-top: var(--space-3);
-}
-"""
-    if ".index-note {" not in text:
-        text = text.replace("/* ---------------- 页脚 ---------------- */",
-                            extra + "\n/* ---------------- 页脚 ---------------- */")
-    path.write_text(text, encoding="utf-8")
-
-
-def clean_legacy():
-    removed = []
-    for rel in LEGACY_PAGES:
-        p = ROOT / rel
-        if p.is_file():
-            p.unlink()
-            removed.append(rel)
-    return removed
 
 
 def main():
-    ap = argparse.ArgumentParser(description="由 JSON 生成 114 个静态 HTML 与 SEO 基线")
-    ap.add_argument("--clean-legacy", action="store_true", help="同时删除占位期 7 个旧示例页")
-    args = ap.parse_args()
+    ap = argparse.ArgumentParser(description="由 JSON 生成 Starglow 全站 113 个静态 HTML 与 SEO 基线")
+    ap.parse_args()
     series = json.loads((ROOT / "data" / "series.json").read_text(encoding="utf-8"))
     photos = json.loads((ROOT / "data" / "photos.json").read_text(encoding="utf-8"))
     series.sort(key=lambda x: x["order"])
@@ -813,21 +707,18 @@ def main():
         photos_by_series[p["seriesId"]].append(p)
     for lst in photos_by_series.values():
         lst.sort(key=lambda x: x["order"])
-
-    if args.clean_legacy:
-        print("[clean] 移除占位期旧页:", clean_legacy())
+    globals()["PHOTOS_BY_SERIES"] = photos_by_series
+    globals()["SERIES_ID_BY_SLUG"] = {s["slug"]: s["id"] for s in series}
 
     build_home(series, photos, photos_by_series)
     build_series_pages(series, photos_by_series)
     build_photo_pages(series, photos, photos_by_series, series_by_id)
     build_about()
-    build_contact()
     build_404()
     n_sitemap = build_sitemap(series, photos)
     og_bytes = build_og_default(photos)
     patch_render(photos)
-    patch_css()
-    print(f"[done] HTML={1 + len(series) + len(photos) + 3}（含 404）；sitemap={n_sitemap}；og-default.jpg={og_bytes} B")
+    print(f"[done] HTML={1 + len(series) + len(photos) + 2}（含 404）；sitemap={n_sitemap}；og-default.jpg={og_bytes} B")
 
 
 if __name__ == "__main__":
