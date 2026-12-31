@@ -358,12 +358,13 @@ def check_data_and_images():
     ids = [x["id"] for x in photos]
     slugs = [x["slug"] for x in photos]
     fk_ok = all(x["seriesId"] in s_ids for x in photos) and all(s["coverPhotoId"] in ids for s in series)
-    cover_order_ok = all(
-        next((x for x in photos if x["id"] == s["coverPhotoId"]), {}).get("order") == 1 for s in series)
+    # 封面可由用户指定为系列内任意一张（2026-12-31 起：贵州/西藏/青海/年已改指定照片），只要求属于本系列
+    cover_ok = all(
+        next((x for x in photos if x["id"] == s["coverPhotoId"]), {}).get("seriesId") == s["id"] for s in series)
     record("ID/slug 唯一、外键与封面合法",
-           "PASS" if len(set(ids)) == 103 and len(set(slugs)) == 103 and fk_ok and cover_order_ok else "FAIL",
+           "PASS" if len(set(ids)) == 103 and len(set(slugs)) == 103 and fk_ok and cover_ok else "FAIL",
            f"id 去重={len(set(ids))}，slug 去重={len(set(slugs))}，FK={'OK' if fk_ok else 'BAD'}，"
-           f"coverPhotoId=系列 order1 照片：{'OK' if cover_order_ok else 'BAD'}；系列 slug={sorted(s_slug)}")
+           f"coverPhotoId 为所属系列内合法照片：{'OK' if cover_ok else 'BAD'}；系列 slug={sorted(s_slug)}")
     bad_order, bad_year, bad_slug, bad_lic, bad_alt = [], [], [], [], []
     per_series = {}
     for x in photos:

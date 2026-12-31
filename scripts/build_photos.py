@@ -42,6 +42,14 @@ SERIES_MAP = [
     (7, "年", "nian", "地点未详"),
 ]
 
+# 系列封面指定（用户 2026-12-31 指定；未列出的系列默认取 order=1）
+COVER_OVERRIDES = {
+    "xizang": "p-2025-014",   # DSC_2195.jpg（西藏 14）
+    "qinghai": "p-2026-027",  # DSC_0980.jpg（青海 13）
+    "guizhou": "p-2026-042",  # 未标题-1_1.jpg（贵州 11）
+    "nian": "p-2026-061",     # DSC_3819.jpg（年 17）
+}
+
 # EXIF 白名单（IFD0 与 ExifIFD）；绝不包含 34853 GPSInfoIFD
 TAG_MAKE = 271
 TAG_MODEL = 272
@@ -559,7 +567,7 @@ def main():
             year_range = f"{min(years)}–{max(years)}"
         else:
             year_range = ""
-        cover = min(group, key=lambda r: r["order"])["photo_id"]
+        cover = COVER_OVERRIDES.get(slug) or min(group, key=lambda r: r["order"])["photo_id"]
         series.append({
             "id": "s-" + slug,
             "slug": slug,
