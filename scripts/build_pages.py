@@ -336,7 +336,8 @@ def g_item_html(p, idx, total, prefix, detail_prefix, first_eager=False):
 
 def build_home(series, photos, photos_by_series):
     rel = "index.html"
-    hero_cover = next(p for p in photos_by_series[series[0]["id"]] if p["id"] == series[0]["coverPhotoId"])
+    # 首页 hero 封面：西藏 DSC_1858（p-2025-007，2400×1350），比原桂林 01（仅 1600w）更清晰
+    hero_cover = next(p for p in photos if p["id"] == "p-2025-007")
     ld = {
         "@context": "https://schema.org",
         "@graph": [

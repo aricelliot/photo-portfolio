@@ -32,7 +32,7 @@
 **站点规模（Starglow 改版后冻结）**：`1 首页 + 1 关于 + 7 系列页 + 103 照片详情页 + 1 兜底页 = 113 个静态 HTML`（`contact.html` 已按用户授权彻底删除）；`sitemap.xml` 仍列 **110 个作品内容页**（7 系列页 + 103 照片详情页，不含 `404.html` 与静态辅助页）。
 
 ```
-index.html                         首页：100svh hero + intro + 7 个全屏分类封面与错落预览 + 页脚大号邮箱
+index.html                         首页：100svh hero + 7 个全屏分类封面与错落预览 + 页脚大号邮箱（hero 封面为 p-2025-007 西藏 DSC_1858 的 2400w，无 intro 与 Works 标题区）
 ├── series/guilin.html              桂林（14 张）
 ├── series/xizang.html              西藏（20 张）
 ├── series/qinghai.html             青海（17 张）

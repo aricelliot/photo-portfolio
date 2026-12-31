@@ -487,7 +487,12 @@ def check_perf(series, photos):
     json_size = sum(p.stat().st_size for p in (ROOT / "data").glob("*.json"))
     first_series = min(series, key=lambda s: s["order"])
     first_cover = next(x for x in photos if x["id"] == first_series["coverPhotoId"])
-    cover_bytes = (ROOT / first_cover["thumbSrc"]).stat().st_size
+    # 首屏封面以 index.html 的 hero <img src> 为准（2026-12-31 起为 p-2025-007 的 2400w 大图），不再假定为系列 01 封面 thumb
+    hm = re.search(r'<div class="hero-media"[^>]*>\s*<img[^>]*\ssrc="([^"]+)"', (ROOT / "index.html").read_text(encoding="utf-8"))
+    hero_rel = hm.group(1) if hm else first_cover["thumbSrc"]
+    if hero_rel.startswith("./"):
+        hero_rel = hero_rel[2:]
+    cover_bytes = (ROOT / hero_rel).stat().st_size
     cover_all = sum((ROOT / next(x for x in photos if x["id"] == s["coverPhotoId"])["thumbSrc"]).stat().st_size for s in series)
     first_load = page_size + css_size + js_size + json_size
     record("首页首屏预算 ≤500 KB（HTML+CSS+JS+JSON+首张封面）",
