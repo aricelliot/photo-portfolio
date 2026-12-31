@@ -594,23 +594,13 @@ def build_about():
     <span class="hero-side" aria-hidden="true">KEEP WALKING · KEEP SHOOTING</span>
   </section>
 
-  <section class="about-body">
-    <div class="container about-body-grid">
-      <div><p class="section-label">01 — STORY</p></div>
-      <div class="about-copy">
-        <p>照片按桂林、西藏、青海、贵州、厦门与日出日落、年度精选七组归档，共 103 张，拍摄年份跨度 2024–2026。所有拍摄日期与六项参数均从 JPEG 原始 EXIF 自动读取，不补写、不推测。</p>
-        <p>画面保持原有影调与层次，后期以低饱和、自然过渡为主，不做元素合成。拍摄日期与参数来自文件本身，读得到什么就写什么。</p>
-      </div>
-    </div>
-  </section>
-
   <section class="about-quote">
-    <div class="container"><blockquote data-split>“按地点与年份归档，不替照片补写情绪。”</blockquote></div>
+    <div class="container"><blockquote data-split>“发现细微之处的美”</blockquote></div>
   </section>
 
   <section class="about-contact">
     <div class="container">
-      <p class="section-label">02 — CONTACT · 联系我</p>
+      <p class="section-label">01 — CONTACT · 联系我</p>
       <div class="contact-email-row">
         <a class="foot-mail" href="{MAILTO}">{EMAIL}</a>
         <button class="copy-email" type="button">复制邮箱</button>
