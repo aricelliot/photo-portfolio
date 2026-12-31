@@ -287,12 +287,22 @@ def write(rel, content):
 
 
 SERIES_TITLE = {s["slug"]: s["title"] for s in json.loads((ROOT / "data" / "series.json").read_text(encoding="utf-8"))}
+# 系列全屏封面高清套件（scripts/build_covers.py 生成；缺省时回退到照片 full 派生图）
+_covers_path = ROOT / "data" / "covers.json"
+COVERS = json.loads(_covers_path.read_text(encoding="utf-8")) if _covers_path.exists() else {}
 
 
 def cover_html(cover, prefix, parallax, eager=False, is_h1=False, slug="", num="", desc=""):
     """展示性全屏分类封面：cover + scrim + 巨型描边编号 + 压字 + 竖排英文。"""
     en = PRESENTATION[slug]["en"]
-    if cover and cover["fullSrc"]:
+    cov = COVERS.get(slug) if slug else None
+    if cover and cover["fullSrc"] and cov and cov.get("srcset"):
+        ss = ", ".join(f'{prefix}{c["src"]} {c["width"]}w' for c in cov["srcset"])
+        load_attrs = 'loading="eager" decoding="sync" fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+        media = (f'<div class="cat-cover-media" data-parallax="{parallax}">'
+                 f'<img class="img" src="{prefix}{cov["src"]}" srcset="{ss}" sizes="100vw" '
+                 f'width="{cov["width"]}" height="{cov["height"]}" alt="{esc(cover["alt"])}" {load_attrs}></div>')
+    elif cover and cover["fullSrc"]:
         media = (f'<div class="cat-cover-media" data-parallax="{parallax}">'
                  f'{img_tag(cover, prefix, "cover", eager=eager, cls="img")}</div>')
     else:
@@ -378,7 +388,7 @@ def build_home(series, photos, photos_by_series):
     <div class="hero-content">
       <p class="hero-kicker">{SITE_EN} · PHOTOGRAPHY</p>
       <h1 class="hero-title" id="page-title" data-split>摄影作品集</h1>
-      <p class="hero-sub">七个系列，共 103 张照片。<a href="./series/guilin.html">桂林</a>、<a href="./series/xizang.html">西藏</a>、<a href="./series/qinghai.html">青海</a>、<a href="./series/guizhou.html">贵州</a>、<a href="./series/xiamen.html">厦门</a>按地点归档，另有<a href="./series/sunrise-sunset.html">日出日落</a>与<a href="./series/nian.html">年度精选</a>两组。</p>
+      <p class="hero-sub">七个系列，<a href="./series/guilin.html">桂林</a>、<a href="./series/xizang.html">西藏</a>、<a href="./series/qinghai.html">青海</a>、<a href="./series/guizhou.html">贵州</a>、<a href="./series/xiamen.html">厦门</a>，<a href="./series/sunrise-sunset.html">日出日落</a>，<a href="./series/nian.html">年</a>。</p>
     </div>
     <span class="hero-side" aria-hidden="true">WANDER · SHOOT · SHARE</span>
     <div class="hero-scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>

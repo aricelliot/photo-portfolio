@@ -301,7 +301,12 @@ async function main() {
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   await goto(cdp, `${BASE}/series/nian.html`);
   await evaluate(cdp, `document.querySelector('.photo-trigger').click(); true`);
-  await new Promise(r => setTimeout(r, 200));
+  // 轮询等待灯箱就绪（大图封面加载后 200ms 固定等待偶发不够）
+  for (let i = 0; i < 20; i++) {
+    const ready = await evaluate(cdp, `!!document.querySelector('#lightbox .lightbox-counter')`);
+    if (ready) break;
+    await new Promise(r => setTimeout(r, 100));
+  }
   const swipe = async (x1, x2) => {
     const y = 400;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y, id: 1 }] });
@@ -311,7 +316,7 @@ async function main() {
     await new Promise(r => setTimeout(r, 250));
     return evaluate(cdp, `({ counter: document.querySelector('#lightbox .lightbox-counter').textContent, open: !!document.getElementById('lightbox'), openClass: document.body.classList.contains('is-lightbox-open') })`);
   };
-  const swipeBefore = await evaluate(cdp, `({ counter: document.querySelector('#lightbox .lightbox-counter').textContent })`);
+  const swipeBefore = await evaluate(cdp, `({ counter: (document.querySelector('#lightbox .lightbox-counter') || {}).textContent || null })`);
   const swipeNext = await swipe(310, 180);
   const swipePrev = await swipe(80, 220);
   await key(cdp, 'Escape', 'Escape', 27);

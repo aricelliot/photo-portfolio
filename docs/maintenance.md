@@ -40,6 +40,7 @@ assets/photos/full/<series-slug>/<photo-id>-2000w.jpg    # 竖幅 1 档，≤480
 ```
 
 - 206 张派生图范式：**每张照片 2 档**（thumb 800w + full 2400w 或 2000w；原图偏小时按原宽不放大），单张两档合计 ≤600 KB。
+- **系列全屏封面高清套件（2026-12-31 新增）**：`assets/covers/<series-slug>-{1280,1920,2880}w.jpg` 共 21 张（约 9.76 MB，质量 80、无 EXIF，尺寸按原图等比），清单在 `data/covers.json`；`build_pages.py` 为每个分类封面生成 `<img srcset>` 按屏密度选图（手机 1280w / 桌面 1920w / 高分屏 2880w）。封面源图由 `series.json` 的 `coverPhotoId` 决定（按系列内 `order` 映射回 `G:\修好的\<系列>\` 排序后的源文件）。**改了 `coverPhotoId` 后依次重跑 `python scripts/build_covers.py` → `python scripts/build_pages.py`。**
 - **不放大**：原图本身宽度不足 2400（或 2000）时，直接按原宽度等比输出（现有 16 张如此：full 宽 1400–1920 不等，thumb 1 张为 720w），`width`/`height` 与 `srcset` 如实记录实测值。
 - 预算：206 张派生 JPEG 合计预期 50–60 MB、**上限 65 MB**（现 41.43 MB）；派生图不得携带 EXIF/GPS（现 0 个携带）；超清大图（如 `贵州/未标题-1_2.jpg`，约 84.5 MB / 285 MP）由 `build_photos.py` 的独立子进程白名单处理（`draft` + `thumbnail`，不展开完整 RGB）。
 
@@ -51,18 +52,22 @@ pip install Pillow                                  # 仅本地构建用，站�
 # ① 从只读源目录重新派生：data/series.json、data/photos.json、206 张 remove-EXIF JPEG
 python scripts/build_photos.py --source "G:\修好的"
 
-# ② 由两份 JSON 重新生成：113 个 HTML、sitemap.xml（110）、robots.txt、og-default.jpg、js/render.js 的 DETAIL_SLUGS
+# ② 为 7 个系列封面重新派生高清封面套件：assets/covers/*-{1280,1920,2880}w.jpg + data/covers.json
+python scripts/build_covers.py
+
+# ③ 由 JSON 重新生成：113 个 HTML、sitemap.xml（110）、robots.txt、og-default.jpg、js/render.js 的 DETAIL_SLUGS
 python scripts/build_pages.py
 
-# ③ 本地技术服务 + 全量复核
+# ④ 本地技术服务 + 全量复核
 python -m http.server 8000                          # 终端 A
 python scripts/audit.py                             # 终端 B：HTTP/死链/SEO/数据/图片/预算
 node scripts/browser-check.mjs --all                # 终端 B：339 次真实渲染与交互
 ```
 
-- `build_photos.py`：筛选 7 个文件夹内 `.jpg/.jpeg` 共 103 张，排除 `.dng`；按 `filename.lower()` 升序定 `order`；按 EXIF 定 `photo-id`；只读源目录。新增源图后重跑即可全部重新编号生成（注意：重编号会改变已有 `photo-id`/URL，已发布后不宜整批重跑，建议按 2.3–2.5 手工增量）。
+- `build_photos.py`：筛选 7 个文件夹内 `.jpg/.jpeg` 共 103 张，排除 `.dng`；按 `filename.lower()` 升序定 `order`；按 EXIF 定 `photo-id`；只读源目录。新增源图后重跑即可全部重新编号生成（注意：重编号会改变已有 `photo-id`/URL，已发布后不宜整批重跑，建议按 2.3–2.5 手工增量）。系列封面可用 `COVER_OVERRIDES` 指定（现：贵州=p-2026-042、西藏=p-2025-014、青海=p-2026-027、年=p-2026-061）。
+- `build_covers.py`：仅依赖 Pillow，读取当前 7 个系列 `coverPhotoId`，回查 `G:\修好的\<系列>\` 按 `order` 对应的源文件，输出 1280/1920/2880w 封面图并写 `data/covers.json`；改封面后先跑它再跑 `build_pages.py`。
 - `build_pages.py`：从 JSON 重生成 113 页 HTML、sitemap、robots、`og-default.jpg`、`DETAIL_SLUGS`；`--clean-legacy` 可清理旧占位页。
-- **重要**：`build_pages.py` 内部写死的基址是 `https://example.org` 占位。因此每次重跑 `build_pages.py` 后，**必须紧接着重新执行域名替换** `python scripts/set-domain.py --force https://aricelliot.github.io/photo-portfolio` 并 `--check`（详见第 5 节），再跑 `python scripts/audit.py` 确认域名项 PASS。
+- `BASE` 常量已固定为正式域名 `https://aricelliot.github.io/photo-portfolio`，重跑 `build_pages.py` 不会回退域名；若将来更换域名，执行 `python scripts/set-domain.py <新域名>` 并 `--check`（详见第 5 节），并同步修改 `build_pages.py` 的 `BASE`。
 - 脚本依赖 `Pillow`；**站点运行时不依赖任何库**（无 CDN、无远程字体、无构建）。
 
 ### 2.3 手工增量：填 `data/photos.json`（唯一数据真源）

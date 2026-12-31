@@ -28,9 +28,11 @@ series/<slug>.html × 7                              7 个系列页（guilin / x
 photo/p-<YYYY>-<NNN>.html × 103                     103 张照片详情页（EXIF + 版权条 + 同系列上下张）
 data/series.json / data/photos.json                 唯一数据源（7 系列 / 103 照片）
 assets/photos/{thumb,full}/<series-slug>/           206 张双规格派生图（800w 缩略 / 2000–2400w 大图）
+assets/covers/<slug>-{1280,1920,2880}w.jpg          7 系列全屏封面高清套件 21 张（共 9.76 MB，data/covers.json）
 css/main.css                                        5 套配色 token + Starglow 全部样式与动效
 js/{config,data,render,lightbox,nav,effects}.js     config 站点信息；effects 配色/拆行/视差/光标/preloader
 scripts/build_photos.py   读取 G:\修好的 批量派生图片并写入 data/*.json
+scripts/build_covers.py   为 7 个系列封面重新派生 1280/1920/2880w 高清图并写 data/covers.json
 scripts/build_pages.py    由 JSON 生成 113 个 HTML + sitemap.xml + robots.txt
 scripts/set-domain.py     域名替换脚本（支持 --dry-run / --check / --restore）
 scripts/audit.py          上线前全量技术审计
@@ -49,8 +51,9 @@ docs/                     过程与交付文档（见下）
 
 1. 把新照片放进 `G:\修好的\<系列文件夹>\`（或修改 `scripts/build_photos.py` 顶部的来源目录），按现有 7 个文件夹名归类即可；
 2. `python scripts/build_photos.py`（重新派生图片并写 `data/*.json`，约 1 分钟；约 42 MB 派生图，绝不入库原图与 RAW）；
-3. `python scripts/build_pages.py`（重新生成 113 页 + sitemap，域名已固定在脚本 `BASE` 中）；
-4. `python scripts/audit.py` 与 `node scripts/browser-check.mjs --all` 检查无误后 `git add -A && git commit && git push`。
+3. `python scripts/build_covers.py`（为 7 个系列封面重新生成 1280/1920/2880w 高清封面，约 30 秒；改了 `coverPhotoId` 后必跑）；
+4. `python scripts/build_pages.py`（重新生成 113 页 + sitemap，域名已固定在脚本 `BASE` 中）；
+5. `python scripts/audit.py` 与 `node scripts/browser-check.mjs --all` 检查无误后 `git add -A && git commit && git push`。
 
 更详细的命名规范、失败处理与 `G:\修好的` 只读约定见 `docs/maintenance.md`。
 

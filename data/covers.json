@@ -1,0 +1,163 @@
+{
+  "guilin": {
+    "coverPhotoId": "p-2026-001",
+    "src": "assets/covers/guilin-1920w.jpg",
+    "width": 1920,
+    "height": 1280,
+    "srcset": [
+      {
+        "src": "assets/covers/guilin-1280w.jpg",
+        "width": 1280,
+        "height": 853
+      },
+      {
+        "src": "assets/covers/guilin-1920w.jpg",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "src": "assets/covers/guilin-2880w.jpg",
+        "width": 2880,
+        "height": 1920
+      }
+    ]
+  },
+  "xizang": {
+    "coverPhotoId": "p-2025-014",
+    "src": "assets/covers/xizang-1920w.jpg",
+    "width": 1920,
+    "height": 1080,
+    "srcset": [
+      {
+        "src": "assets/covers/xizang-1280w.jpg",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "src": "assets/covers/xizang-1920w.jpg",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "src": "assets/covers/xizang-2880w.jpg",
+        "width": 2880,
+        "height": 1620
+      }
+    ]
+  },
+  "qinghai": {
+    "coverPhotoId": "p-2026-027",
+    "src": "assets/covers/qinghai-1920w.jpg",
+    "width": 1920,
+    "height": 1080,
+    "srcset": [
+      {
+        "src": "assets/covers/qinghai-1280w.jpg",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "src": "assets/covers/qinghai-1920w.jpg",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "src": "assets/covers/qinghai-2880w.jpg",
+        "width": 2880,
+        "height": 1620
+      }
+    ]
+  },
+  "guizhou": {
+    "coverPhotoId": "p-2026-042",
+    "src": "assets/covers/guizhou-1920w.jpg",
+    "width": 1920,
+    "height": 1282,
+    "srcset": [
+      {
+        "src": "assets/covers/guizhou-1280w.jpg",
+        "width": 1280,
+        "height": 855
+      },
+      {
+        "src": "assets/covers/guizhou-1920w.jpg",
+        "width": 1920,
+        "height": 1282
+      },
+      {
+        "src": "assets/covers/guizhou-2880w.jpg",
+        "width": 2880,
+        "height": 1923
+      }
+    ]
+  },
+  "xiamen": {
+    "coverPhotoId": "p-2024-001",
+    "src": "assets/covers/xiamen-1920w.jpg",
+    "width": 1920,
+    "height": 1207,
+    "srcset": [
+      {
+        "src": "assets/covers/xiamen-1280w.jpg",
+        "width": 1280,
+        "height": 805
+      },
+      {
+        "src": "assets/covers/xiamen-1920w.jpg",
+        "width": 1920,
+        "height": 1207
+      },
+      {
+        "src": "assets/covers/xiamen-2880w.jpg",
+        "width": 2880,
+        "height": 1811
+      }
+    ]
+  },
+  "sunrise-sunset": {
+    "coverPhotoId": "p-2026-043",
+    "src": "assets/covers/sunrise-sunset-1920w.jpg",
+    "width": 1920,
+    "height": 1080,
+    "srcset": [
+      {
+        "src": "assets/covers/sunrise-sunset-1280w.jpg",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "src": "assets/covers/sunrise-sunset-1920w.jpg",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "src": "assets/covers/sunrise-sunset-2880w.jpg",
+        "width": 2880,
+        "height": 1620
+      }
+    ]
+  },
+  "nian": {
+    "coverPhotoId": "p-2026-061",
+    "src": "assets/covers/nian-1920w.jpg",
+    "width": 1920,
+    "height": 1080,
+    "srcset": [
+      {
+        "src": "assets/covers/nian-1280w.jpg",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "src": "assets/covers/nian-1920w.jpg",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "src": "assets/covers/nian-2880w.jpg",
+        "width": 2880,
+        "height": 1620
+      }
+    ]
+  }
+}

@@ -78,7 +78,7 @@
 - 顶栏：`惊蛰` / `JINGZHE`｜`Photographs`（展开 7 系列子菜单）｜`About Me`｜配色圆点按钮
 - kicker：`JINGZHE · PHOTOGRAPHS`
 - 主标题（H1，巨型衬线 `data-split`）：摄影作品集
-- 副题：七个系列，共 103 张照片。桂林、西藏、青海、贵州、厦门按地点归档，另有日出日落与年度精选两组。
+- 副题：七个系列，桂林、西藏、青海、贵州、厦门，日出日落，年。（7 个系列名为可点击链接，分别跳转对应系列页）
 - 装饰层（`aria-hidden="true"`）：竖排英文 `JINGZHE PHOTOGRAPHY`、`SCROLL` 与竖线
 
 #### 区块 2（已按用户要求删除）：原引言与「作品 Works」标题

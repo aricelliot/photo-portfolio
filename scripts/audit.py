@@ -494,13 +494,40 @@ def check_perf(series, photos):
     if hero_rel.startswith("./"):
         hero_rel = hero_rel[2:]
     cover_bytes = (ROOT / hero_rel).stat().st_size
-    cover_all = sum((ROOT / next(x for x in photos if x["id"] == s["coverPhotoId"])["thumbSrc"]).stat().st_size for s in series)
+    covers_manifest_path = ROOT / "data" / "covers.json"
+    covers_manifest = json.loads(covers_manifest_path.read_text(encoding="utf-8")) if covers_manifest_path.exists() else {}
+    if len(covers_manifest) == 7:
+        cov_ok, cov_n, cov_bad = True, 0, []
+        for slug, m in covers_manifest.items():
+            widths = [c["width"] for c in m.get("srcset", [])]
+            if widths != [1280, 1920, 2880]:
+                cov_ok = False; cov_bad.append(f"{slug}:widths={widths}")
+            for c in m.get("srcset", []):
+                p = ROOT / c["src"]
+                if not p.exists():
+                    cov_ok = False; cov_bad.append(f"{slug}:missing {c['src']}"); continue
+                cov_n += 1
+                info = jpeg_info(p)
+                if info is None:
+                    cov_ok = False; cov_bad.append(f"{slug}:{c['width']}w 无法解析")
+                else:
+                    w, h, has_exif = info
+                    if (w, h) != (c["width"], c["height"]) or has_exif:
+                        cov_ok = False; cov_bad.append(f"{slug}:{c['width']}w size={w}x{h}/exif={has_exif}")
+        record("系列封面高清套件（7 系列 × 1280/1920/2880w，无 EXIF）", "PASS" if cov_ok else "FAIL",
+               f"7 份清单、{cov_n} 个封面文件，最高 2880w；异常={cov_bad}")
+        cover_all = sum((ROOT / covers_manifest[s["slug"]]["srcset"][0]["src"]).stat().st_size for s in series if s["slug"] in covers_manifest)
+        record("首页全量 7 张封面（1280w 档）≤2 MB",
+               "PASS" if cover_all <= 2 * 1024 * 1024 else "FAIL",
+               f"7 张 1280w 封面合计 {cover_all/1024:.1f} KB（桌面按 srcset 选 1920w/2880w，全部 lazy 除首张；总量 9.8 MB 已计入仓库体积）")
+    else:
+        cover_all = sum((ROOT / next(x for x in photos if x["id"] == s["coverPhotoId"])["thumbSrc"]).stat().st_size for s in series)
+        record("首页全量 7 张封面 ≤840 KB", "PASS" if cover_all <= 840 * 1024 else "FAIL",
+               f"7 张 800w 封面合计 {cover_all/1024:.1f} KB（仅首张 eager，其余 lazy）")
     first_load = page_size + css_size + js_size + json_size
     record("首页首屏预算 ≤500 KB（HTML+CSS+JS+JSON+首张封面）",
            "PASS" if first_load + cover_bytes <= 500 * 1024 else "FAIL",
            f"HTML {page_size} + CSS {css_size} + JS {js_size} + JSON {json_size} = {first_load} B ({first_load/1024:.1f} KB) + 首张封面 {cover_bytes/1024:.1f} KB = {(first_load + cover_bytes)/1024:.1f} KB")
-    record("首页全量 7 张封面 ≤840 KB", "PASS" if cover_all <= 840 * 1024 else "FAIL",
-           f"7 张 800w 封面合计 {cover_all/1024:.1f} KB（仅首张 eager，其余 lazy）")
     worst = (0, "")
     for s in series:
         ps = [x for x in photos if x["seriesId"] == s["id"]]
